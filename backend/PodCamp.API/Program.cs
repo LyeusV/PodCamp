@@ -68,6 +68,26 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    // Seed categories
+    if (!db.Categories.Any())
+    {
+        var categories = new[]
+        {
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Teknoloji", Slug = "teknoloji", Description = "Teknoloji ve yazılım" },
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Bilim", Slug = "bilim", Description = "Bilim ve keşif" },
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Tarih", Slug = "tarih", Description = "Tarih ve toplum" },
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Spor", Slug = "spor", Description = "Spor ve fitness" },
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Müzik", Slug = "muzik", Description = "Müzik ve sanat" },
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Sanat", Slug = "sanat", Description = "Sanat ve kültür" },
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Eğitim", Slug = "egitim", Description = "Eğitim ve kişisel gelişim" },
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Sohbet", Slug = "sohbet", Description = "Günlük sohbet ve röportajlar" },
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Ekonomi", Slug = "ekonomi", Description = "Ekonomi ve finans" },
+            new PodCamp.Core.Entities.Category { Id = Guid.NewGuid(), Name = "Sağlık", Slug = "saglik", Description = "Sağlık ve yaşam" },
+        };
+        db.Categories.AddRange(categories);
+        db.SaveChanges();
+    }
 }
 
 if (app.Environment.IsDevelopment())
