@@ -1,25 +1,37 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from '@/hooks/useTheme';
 import { useLocale } from '@/hooks/useLocale';
+import { useAuthStore } from '@/store/authStore';
 import { routes } from '@/constants/routes';
 import styles from './Header.module.css';
 
 export function Header() {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, toggleTheme, mounted: themeMounted } = useTheme();
   const { locale, toggleLocale, t, mounted: localeMounted } = useLocale();
+  const { user, isAuthenticated, logout, loadUser } = useAuthStore();
+
+  useEffect(() => {
+    loadUser();
+  }, [loadUser]);
 
   const navItems = [
     { href: routes.home, label: t('nav.home'), icon: '🏠' },
     { href: routes.explore, label: t('nav.explore'), icon: '🔍' },
-    { href: routes.upload, label: t('nav.upload'), icon: '📤' },
+    ...(isAuthenticated ? [{ href: routes.upload, label: t('nav.upload'), icon: '📤' }] : []),
   ];
 
   const isActive = (href: string) => pathname === href;
+
+  const handleLogout = () => {
+    logout();
+    router.push(routes.home);
+  };
 
   return (
     <>
@@ -70,12 +82,25 @@ export function Header() {
               </button>
             )}
 
-            {/* Auth buttons */}
-            <Link href={routes.login}>
-              <button className={styles.iconBtn} title={t('nav.login')}>
-                👤
-              </button>
-            </Link>
+            {/* Auth state */}
+            {isAuthenticated && user ? (
+              <>
+                <Link href={routes.profile(user.username)} className={styles.avatar} title={user.username}>
+                  {user.firstName.charAt(0).toUpperCase()}
+                </Link>
+                <button className={styles.iconBtn} onClick={handleLogout} title={t('nav.logout')}>
+                  🚪
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href={routes.login}>
+                  <button className={styles.iconBtn} title={t('nav.login')}>
+                    👤
+                  </button>
+                </Link>
+              </>
+            )}
 
             {/* Mobile menu */}
             <button className={`${styles.iconBtn} ${styles.mobileMenuBtn}`}>
@@ -97,13 +122,23 @@ export function Header() {
             <span>{item.label}</span>
           </Link>
         ))}
-        <Link
-          href={routes.settings}
-          className={`${styles.mobileNavLink} ${isActive(routes.settings) ? styles.active : ''}`}
-        >
-          <span className={styles.mobileNavIcon}>⚙️</span>
-          <span>{t('nav.settings')}</span>
-        </Link>
+        {isAuthenticated && user ? (
+          <Link
+            href={routes.profile(user.username)}
+            className={`${styles.mobileNavLink} ${isActive(routes.profile(user.username)) ? styles.active : ''}`}
+          >
+            <span className={styles.mobileNavIcon}>👤</span>
+            <span>{t('nav.profile')}</span>
+          </Link>
+        ) : (
+          <Link
+            href={routes.login}
+            className={`${styles.mobileNavLink} ${isActive(routes.login) ? styles.active : ''}`}
+          >
+            <span className={styles.mobileNavIcon}>👤</span>
+            <span>{t('nav.login')}</span>
+          </Link>
+        )}
       </nav>
     </>
   );

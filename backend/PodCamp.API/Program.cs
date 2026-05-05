@@ -14,6 +14,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Services
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IPodcastService, PodcastService>();
 builder.Services.AddSingleton<IStorageService, StorageService>();
 
 // JWT Authentication
