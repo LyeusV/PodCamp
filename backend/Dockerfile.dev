@@ -1,0 +1,20 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0
+WORKDIR /app
+
+# Copy solution and project files for restore
+COPY PodCamp.sln .
+COPY PodCamp.API/PodCamp.API.csproj PodCamp.API/
+COPY PodCamp.Core/PodCamp.Core.csproj PodCamp.Core/
+COPY PodCamp.Infrastructure/PodCamp.Infrastructure.csproj PodCamp.Infrastructure/
+
+RUN dotnet restore
+
+# Copy everything
+COPY . .
+
+EXPOSE 5000
+ENV ASPNETCORE_URLS=http://+:5000
+ENV ASPNETCORE_ENVIRONMENT=Development
+
+# Hot reload with dotnet watch
+ENTRYPOINT ["dotnet", "watch", "run", "--project", "PodCamp.API/PodCamp.API.csproj"]

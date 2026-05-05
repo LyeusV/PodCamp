@@ -1,0 +1,79 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:5000/api
+      - WATCHPACK_POLLING=true
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend:/app
+      - /app/PodCamp.API/bin
+      - /app/PodCamp.API/obj
+      - /app/PodCamp.Core/bin
+      - /app/PodCamp.Core/obj
+      - /app/PodCamp.Infrastructure/bin
+      - /app/PodCamp.Infrastructure/obj
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=podcamp;Username=podcamp;Password=podcamp_dev_2024
+      - Jwt__Secret=PodCamp_SuperSecret_JWT_Key_2024_MinLength32Chars!
+      - Jwt__Issuer=PodCamp
+      - Jwt__Audience=PodCampApp
+      - Jwt__ExpiryHours=24
+      - MinIO__Endpoint=minio:9000
+      - MinIO__AccessKey=minioadmin
+      - MinIO__SecretKey=minioadmin
+      - MinIO__PublicUrl=http://localhost:9000
+      - Cors__Origins__0=http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: podcamp
+      POSTGRES_USER: podcamp
+      POSTGRES_PASSWORD: podcamp_dev_2024
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U podcamp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+
+volumes:
+  pgdata:
+  minio_data:
