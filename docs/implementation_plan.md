@@ -349,7 +349,7 @@ services:
 
   db:
     image: postgres:16-alpine
-    ports: ["5432:5432"]
+    ports: ["54432:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
 
   minio:

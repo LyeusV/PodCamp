@@ -72,14 +72,24 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ user: null, isAuthenticated: false, error: null });
   },
 
-  loadUser: () => {
+  loadUser: async () => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('podcamp-token');
       const userStr = localStorage.getItem('podcamp-user');
       if (token && userStr) {
         try {
-          const user = JSON.parse(userStr) as User;
-          set({ user, isAuthenticated: true });
+          const localUser = JSON.parse(userStr) as User;
+          set({ user: localUser, isAuthenticated: true });
+          
+          // Fetch latest data from server
+          try {
+            const res = await api.get(`/user/${localUser.username}`);
+            const updatedUser = { ...localUser, ...res.data };
+            localStorage.setItem('podcamp-user', JSON.stringify(updatedUser));
+            set({ user: updatedUser });
+          } catch (e) {
+            // Silently fail if network error, user is still logged in via local storage
+          }
         } catch {
           set({ user: null, isAuthenticated: false });
         }
