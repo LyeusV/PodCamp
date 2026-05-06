@@ -132,44 +132,11 @@
   text-align: center;
 }
 
-.progressBar {
-  flex: 1;
-  height: 4px;
-  background: var(--color-border);
-  border-radius: var(--radius-full);
+/* Waveform Container */
+.waveformContainer {
   cursor: pointer;
-  position: relative;
-  transition: height var(--transition-fast);
-}
-
-.progressBar:hover {
-  height: 6px;
-}
-
-.progressFill {
-  height: 100%;
-  background: var(--gradient-primary);
-  border-radius: var(--radius-full);
-  position: relative;
-  transition: width 100ms linear;
-}
-
-.progressFill::after {
-  content: '';
-  position: absolute;
-  right: -6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 12px;
-  height: 12px;
-  background: var(--color-primary);
-  border-radius: 50%;
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-}
-
-.progressBar:hover .progressFill::after {
-  opacity: 1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 /* Volume */

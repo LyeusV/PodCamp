@@ -152,6 +152,56 @@ public class PodcastService : IPodcastService
         return true; // Liked
     }
 
+    public async Task<bool> ToggleBookmarkAsync(Guid podcastId, Guid userId)
+    {
+        var existing = await _context.Bookmarks
+            .FirstOrDefaultAsync(b => b.PodcastId == podcastId && b.UserId == userId);
+
+        if (existing != null)
+        {
+            _context.Bookmarks.Remove(existing);
+            await _context.SaveChangesAsync();
+            return false;
+        }
+
+        _context.Bookmarks.Add(new Bookmark
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            PodcastId = podcastId
+        });
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<PodcastListResult> GetBookmarksAsync(Guid userId, int page = 1, int pageSize = 20)
+    {
+        var query = _context.Bookmarks
+            .Where(b => b.UserId == userId)
+            .OrderByDescending(b => b.CreatedAt)
+            .Select(b => b.Podcast)
+            .Where(p => p.Status == PodcastStatus.Active);
+
+        var totalCount = await query.CountAsync();
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Include(p => p.User)
+            .Include(p => p.Category)
+            .Include(p => p.Likes)
+            .Include(p => p.Comments)
+            .Select(p => MapToDetailDto(p, userId))
+            .ToListAsync();
+
+        return new PodcastListResult
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        };
+    }
+
     public async Task<PodcastListResult> GetTrendingAsync(int page = 1, int pageSize = 20)
     {
         // Trending = most likes in last 7 days + view count
@@ -253,7 +303,7 @@ public class PodcastService : IPodcastService
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
     }
 
-    private static PodcastDetailDto MapToDetailDto(Podcast p) => new()
+    private static PodcastDetailDto MapToDetailDto(Podcast p, Guid? userId = null) => new()
     {
         Id = p.Id,
         Title = p.Title,
@@ -266,6 +316,8 @@ public class PodcastService : IPodcastService
         ViewCount = p.ViewCount,
         LikeCount = p.Likes?.Count ?? 0,
         CommentCount = p.Comments?.Count ?? 0,
+        IsLiked = userId.HasValue && p.Likes != null && p.Likes.Any(l => l.UserId == userId.Value),
+        IsBookmarked = userId.HasValue && p.Bookmarks != null && p.Bookmarks.Any(b => b.UserId == userId.Value),
         CreatedAt = p.CreatedAt,
         User = new UserDto
         {

@@ -48,6 +48,7 @@ export default function PodcastDetailPage() {
   const [replyText, setReplyText] = useState('');
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
+  const [isBookmarked, setIsBookmarked] = useState(false);
 
   const podcastId = params.id as string;
 
@@ -67,6 +68,7 @@ export default function PodcastDetailPage() {
       setComments(c);
       setIsLiked(p.isLiked);
       setLikeCount(p.likeCount);
+      setIsBookmarked(p.isBookmarked);
     }).catch(() => {
       router.push(routes.home);
     }).finally(() => {
@@ -91,6 +93,14 @@ export default function PodcastDetailPage() {
       const result = await podcastService.toggleLike(podcastId);
       setIsLiked(result.isLiked);
       setLikeCount(prev => result.isLiked ? prev + 1 : prev - 1);
+    } catch {}
+  };
+
+  const handleBookmark = async () => {
+    if (!isAuthenticated) { router.push(routes.login); return; }
+    try {
+      const result = await podcastService.toggleBookmark(podcastId);
+      setIsBookmarked(result.isBookmarked);
     } catch {}
   };
 
@@ -199,6 +209,12 @@ export default function PodcastDetailPage() {
                   onClick={handleLike}
                 >
                   {isLiked ? '❤️' : '🤍'} {likeCount}
+                </button>
+                <button 
+                  className={`${styles.actionBtn} ${isBookmarked ? styles.bookmarked : ''}`}
+                  onClick={handleBookmark}
+                >
+                  {isBookmarked ? '🔖' : '📑'} Kaydet
                 </button>
                 <button className={styles.actionBtn}>
                   🔗 {t('podcast.share')}

@@ -11,6 +11,8 @@ public interface IPodcastService
     Task<bool> UpdatePodcastAsync(Guid id, UpdatePodcastRequest request, Guid userId);
     Task<bool> DeletePodcastAsync(Guid id, Guid userId);
     Task<bool> ToggleLikeAsync(Guid podcastId, Guid userId);
+    Task<bool> ToggleBookmarkAsync(Guid podcastId, Guid userId);
+    Task<PodcastListResult> GetBookmarksAsync(Guid userId, int page = 1, int pageSize = 20);
     Task<PodcastListResult> GetTrendingAsync(int page = 1, int pageSize = 20);
     Task<PodcastListResult> GetLatestAsync(int page = 1, int pageSize = 20);
     Task<PodcastListResult> GetUserPodcastsAsync(Guid userId, int page = 1, int pageSize = 20);
@@ -60,6 +62,7 @@ public class PodcastDetailDto
     public int LikeCount { get; set; }
     public int CommentCount { get; set; }
     public bool IsLiked { get; set; }
+    public bool IsBookmarked { get; set; }
     public DateTime CreatedAt { get; set; }
     public UserDto User { get; set; } = null!;
     public CategoryDto Category { get; set; } = null!;

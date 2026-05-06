@@ -23,4 +23,5 @@ public class Podcast
     public Category Category { get; set; } = null!;
     public ICollection<Like> Likes { get; set; } = new List<Like>();
     public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+    public ICollection<Bookmark> Bookmarks { get; set; } = new List<Bookmark>();
 }

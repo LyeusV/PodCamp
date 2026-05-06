@@ -35,6 +35,7 @@ export interface Podcast {
   likeCount: number;
   commentCount: number;
   isLiked: boolean;
+  isBookmarked: boolean;
 }
 
 export interface Category {

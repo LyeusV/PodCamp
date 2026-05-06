@@ -146,6 +146,24 @@ public class PodcastController : ControllerBase
         return Ok(new { isLiked });
     }
 
+    [Authorize]
+    [HttpPost("{id:guid}/bookmark")]
+    public async Task<IActionResult> ToggleBookmark(Guid id)
+    {
+        var userId = GetCurrentUserId()!.Value;
+        var isBookmarked = await _podcastService.ToggleBookmarkAsync(id, userId);
+        return Ok(new { isBookmarked });
+    }
+
+    [Authorize]
+    [HttpGet("bookmarks")]
+    public async Task<IActionResult> GetBookmarks([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        var userId = GetCurrentUserId()!.Value;
+        var result = await _podcastService.GetBookmarksAsync(userId, page, Math.Min(pageSize, 50));
+        return Ok(result);
+    }
+
     [HttpGet("trending")]
     public async Task<IActionResult> GetTrending([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {

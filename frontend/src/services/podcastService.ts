@@ -74,6 +74,16 @@ export const podcastService = {
     const response = await api.post<{ isLiked: boolean }>(`/podcast/${id}/like`);
     return response.data;
   },
+
+  async toggleBookmark(id: string): Promise<{ isBookmarked: boolean }> {
+    const response = await api.post<{ isBookmarked: boolean }>(`/podcast/${id}/bookmark`);
+    return response.data;
+  },
+
+  async getBookmarks(page = 1, pageSize = 20): Promise<PodcastListResponse> {
+    const response = await api.get<PodcastListResponse>(`/podcast/bookmarks?page=${page}&pageSize=${pageSize}`);
+    return response.data;
+  },
 };
 
 export const categoryService = {

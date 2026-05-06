@@ -54,3 +54,10 @@
 - [x] Gelişmiş Arama (Kategori ve filtre bazlı)
 - [x] Tam Yetkili Admin Paneli (Kullanıcı banlama, podcast silme) *(Büyük ölçüde tamamlandı)*
 - [x] Kullanıcı ayarları ve şifre değiştirme
+
+## Faz 3 - İleri Seviye Özellikler & "Wow" Etkisi
+- [x] Oynatıcı ve Detay sayfası için **Ses Dalgası (Waveform)** Görselleştirmesi (Wavesurfer.js entegrasyonu)
+- [x] Podcast'leri "Daha Sonra Dinle" listesine ekleme (Yer İmleri/Bookmarks)
+- [ ] Platform genelinde SEO iyileştirmeleri ve Dinamik Meta Tag yönetimi
+- [ ] Performans için yoğun okunan sorgularda **Redis Caching**
+- [ ] Docker Swarm veya CI/CD Pipelines hazırlığı
