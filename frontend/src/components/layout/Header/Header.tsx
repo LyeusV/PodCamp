@@ -7,6 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useLocale } from '@/hooks/useLocale';
 import { useAuthStore } from '@/store/authStore';
 import { routes } from '@/constants/routes';
+import { MobileNav } from '../MobileNav';
 import styles from './Header.module.css';
 
 export function Header() {
@@ -122,36 +123,7 @@ export function Header() {
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className={styles.mobileNav}>
-        {navItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`${styles.mobileNavLink} ${isActive(item.href) ? styles.active : ''}`}
-          >
-            <span className={styles.mobileNavIcon}>{item.icon}</span>
-            <span>{item.label}</span>
-          </Link>
-        ))}
-        {isAuthenticated && user ? (
-          <Link
-            href={routes.profile(user.username)}
-            className={`${styles.mobileNavLink} ${isActive(routes.profile(user.username)) ? styles.active : ''}`}
-          >
-            <span className={styles.mobileNavIcon}>👤</span>
-            <span>{t('nav.profile')}</span>
-          </Link>
-        ) : (
-          <Link
-            href={routes.login}
-            className={`${styles.mobileNavLink} ${isActive(routes.login) ? styles.active : ''}`}
-          >
-            <span className={styles.mobileNavIcon}>👤</span>
-            <span>{t('nav.login')}</span>
-          </Link>
-        )}
-      </nav>
+      <MobileNav />
     </>
   );
 }
