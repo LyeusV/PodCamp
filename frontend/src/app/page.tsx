@@ -1,13 +1,36 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { PodcastCard } from '@/components/podcast/PodcastCard';
 import { useLocale } from '@/hooks/useLocale';
+import { podcastService, categoryService } from '@/services/podcastService';
+import { Podcast, Category } from '@/types';
 import styles from './page.module.css';
 
 export default function Home() {
   const { t, mounted } = useLocale();
+  const [trending, setTrending] = useState<Podcast[]>([]);
+  const [latest, setLatest] = useState<Podcast[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      podcastService.getTrending(1, 4).catch(() => ({ items: [] })),
+      podcastService.getLatest(1, 4).catch(() => ({ items: [] })),
+      categoryService.getAll().catch(() => [])
+    ]).then(([trendRes, latestRes, cats]) => {
+      // @ts-ignore
+      setTrending(trendRes.items || []);
+      // @ts-ignore
+      setLatest(latestRes.items || []);
+      setCategories(cats || []);
+    }).finally(() => {
+      setLoading(false);
+    });
+  }, []);
 
   if (!mounted) return null;
 
@@ -41,26 +64,19 @@ export default function Home() {
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>🔥 {t('home.trending')}</h2>
-              <a href="/explore" className={styles.seeAll}>{t('common.seeAll')}</a>
+              <a href="/explore?sort=popular" className={styles.seeAll}>{t('common.seeAll')}</a>
             </div>
-            <div className={styles.podcastGrid}>
-              {/* Placeholder cards — will be replaced with real data */}
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className={styles.podcastCard}>
-                  <div className={styles.podcastCover}>
-                    <div className={styles.playButton}>▶</div>
-                  </div>
-                  <div className={styles.podcastInfo}>
-                    <h3 className={styles.podcastTitle}>Podcast #{i}</h3>
-                    <p className={styles.podcastAuthor}>@user{i}</p>
-                    <div className={styles.podcastMeta}>
-                      <span>❤️ {Math.floor(Math.random() * 100)}</span>
-                      <span>👁 {Math.floor(Math.random() * 1000)}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {loading ? (
+              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.loading')}</div>
+            ) : trending.length === 0 ? (
+              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.empty')}</div>
+            ) : (
+              <div className={styles.podcastGrid}>
+                {trending.map((podcast) => (
+                  <PodcastCard key={podcast.id} podcast={podcast} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -69,25 +85,19 @@ export default function Home() {
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>✨ {t('home.latest')}</h2>
-              <a href="/explore" className={styles.seeAll}>{t('common.seeAll')}</a>
+              <a href="/explore?sort=latest" className={styles.seeAll}>{t('common.seeAll')}</a>
             </div>
-            <div className={styles.podcastGrid}>
-              {[5, 6, 7, 8].map((i) => (
-                <div key={i} className={styles.podcastCard}>
-                  <div className={styles.podcastCover}>
-                    <div className={styles.playButton}>▶</div>
-                  </div>
-                  <div className={styles.podcastInfo}>
-                    <h3 className={styles.podcastTitle}>Podcast #{i}</h3>
-                    <p className={styles.podcastAuthor}>@user{i}</p>
-                    <div className={styles.podcastMeta}>
-                      <span>❤️ {Math.floor(Math.random() * 100)}</span>
-                      <span>👁 {Math.floor(Math.random() * 1000)}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {loading ? (
+              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.loading')}</div>
+            ) : latest.length === 0 ? (
+              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.empty')}</div>
+            ) : (
+              <div className={styles.podcastGrid}>
+                {latest.map((podcast) => (
+                  <PodcastCard key={podcast.id} podcast={podcast} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -95,13 +105,17 @@ export default function Home() {
         <section className={styles.section}>
           <div className={styles.container}>
             <h2 className={styles.sectionTitle}>📂 {t('home.categories')}</h2>
-            <div className={styles.categoryGrid}>
-              {['Teknoloji', 'Bilim', 'Tarih', 'Spor', 'Müzik', 'Sanat', 'Eğitim', 'Sohbet'].map((cat) => (
-                <a key={cat} href={`/explore?category=${cat.toLowerCase()}`} className={styles.categoryCard}>
-                  <span className={styles.categoryName}>{cat}</span>
-                </a>
-              ))}
-            </div>
+            {loading ? (
+              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.loading')}</div>
+            ) : (
+              <div className={styles.categoryGrid}>
+                {categories.slice(0, 8).map((cat) => (
+                  <a key={cat.id} href={`/explore?category=${cat.slug}`} className={styles.categoryCard}>
+                    <span className={styles.categoryName}>{cat.name}</span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </main>

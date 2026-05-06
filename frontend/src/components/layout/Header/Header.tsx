@@ -85,6 +85,13 @@ export function Header() {
             {/* Auth state */}
             {isAuthenticated && user ? (
               <>
+                {user.role === 'Admin' && (
+                  <Link href="/admin">
+                    <button className={styles.iconBtn} title="Admin Panel">
+                      🛡️
+                    </button>
+                  </Link>
+                )}
                 <Link href={routes.profile(user.username)} className={styles.avatar} title={user.username}>
                   {user.firstName.charAt(0).toUpperCase()}
                 </Link>

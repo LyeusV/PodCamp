@@ -203,6 +203,25 @@ export default function PodcastDetailPage() {
                 <button className={styles.actionBtn}>
                   🔗 {t('podcast.share')}
                 </button>
+                {(user?.username === podcast.user.username || user?.role === 'Admin') && (
+                  <button 
+                    className={styles.actionBtn} 
+                    style={{ color: 'var(--color-error)' }}
+                    onClick={async () => {
+                      if (window.confirm(t('common.confirm') + '?')) {
+                        try {
+                          await api.delete(`/podcast/${podcast.id}`);
+                          router.push(routes.home);
+                        } catch (err) {
+                          alert(t('common.error'));
+                        }
+                      }
+                    }}
+                    title={t('common.delete')}
+                  >
+                    🗑
+                  </button>
+                )}
               </div>
             </div>
           </div>
