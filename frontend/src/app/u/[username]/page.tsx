@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -132,9 +133,11 @@ export default function ProfilePage() {
 
               <div className={styles.profileActions}>
                 {isOwnProfile ? (
-                  <Button variant="secondary">
-                    ✏️ {t('profile.editProfile')}
-                  </Button>
+                  <Link href="/settings">
+                    <Button variant="secondary">
+                      ✏️ {t('profile.editProfile') || 'Profili Düzenle'}
+                    </Button>
+                  </Link>
                 ) : (
                   <Button
                     variant={isFollowing ? 'secondary' : 'gradient'}
