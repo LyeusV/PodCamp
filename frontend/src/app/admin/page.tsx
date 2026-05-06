@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/store/authStore';
 import { useLocale } from '@/hooks/useLocale';
 import { routes } from '@/constants/routes';
@@ -22,8 +23,17 @@ interface User {
   username: string;
   email: string;
   role: string;
-  status: number;
+  status: string;
   createdAt: string;
+}
+
+interface AdminPodcast {
+  id: string;
+  title: string;
+  username: string;
+  status: string;
+  createdAt: string;
+  viewCount: number;
 }
 
 export default function AdminPage() {
@@ -33,42 +43,64 @@ export default function AdminPage() {
   
   const [stats, setStats] = useState<Stats | null>(null);
   const [users, setUsers] = useState<User[]>([]);
+  const [podcasts, setPodcasts] = useState<AdminPodcast[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<'users' | 'podcasts'>('users');
 
   useEffect(() => {
     loadUser();
   }, [loadUser]);
 
+  const fetchData = async () => {
+    if (user?.role !== 'Admin') return;
+    try {
+      const [statsRes, usersRes, podsRes] = await Promise.all([
+        api.get('/admin/stats'),
+        api.get('/admin/users'),
+        api.get('/admin/podcasts')
+      ]);
+      setStats(statsRes.data);
+      setUsers(usersRes.data.items);
+      setPodcasts(podsRes.data.items);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (!mounted) return;
-
     if (!isAuthenticated) {
       router.push(routes.login);
       return;
     }
-
     if (user && user.role !== 'Admin') {
       router.push(routes.home);
       return;
     }
-
-    if (user?.role === 'Admin') {
-      Promise.all([
-        api.get('/admin/stats').then(r => r.data),
-        api.get('/admin/users').then(r => r.data)
-      ])
-      .then(([statsData, usersData]) => {
-        setStats(statsData);
-        setUsers(usersData);
-      })
-      .catch((err) => {
-        console.error("Admin fetch error", err);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-    }
+    fetchData();
   }, [mounted, isAuthenticated, user, router]);
+
+  const toggleBan = async (id: string) => {
+    if (!confirm('Emin misiniz?')) return;
+    try {
+      await api.put(`/admin/users/${id}/toggle-ban`);
+      fetchData();
+    } catch (err) {
+      alert('İşlem başarısız');
+    }
+  };
+
+  const deletePodcast = async (id: string) => {
+    if (!confirm('Bu podcasti silmek istediğinize emin misiniz?')) return;
+    try {
+      await api.delete(`/admin/podcasts/${id}`);
+      fetchData();
+    } catch (err) {
+      alert('İşlem başarısız');
+    }
+  };
 
   if (!mounted || loading) {
     return (
@@ -92,7 +124,7 @@ export default function AdminPage() {
         <div className={styles.container}>
           <div className={styles.header}>
             <h1 className={styles.title}>🛡️ Admin Dashboard</h1>
-            <p className={styles.subtitle}>Platform genel bakışı ve istatistikler</p>
+            <p className={styles.subtitle}>Platform genel bakışı ve yönetimi</p>
           </div>
 
           {stats && (
@@ -116,28 +148,117 @@ export default function AdminPage() {
             </div>
           )}
 
+          <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
+            <Button 
+              variant={activeTab === 'users' ? 'primary' : 'secondary'} 
+              onClick={() => setActiveTab('users')}
+            >
+              Kullanıcılar
+            </Button>
+            <Button 
+              variant={activeTab === 'podcasts' ? 'primary' : 'secondary'} 
+              onClick={() => setActiveTab('podcasts')}
+            >
+              Podcastler
+            </Button>
+          </div>
+
           <div className={styles.section}>
-            <h2 className={styles.sectionTitle}>👥 Son Kayıt Olan Kullanıcılar</h2>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Kullanıcı Adı</th>
-                  <th>Email</th>
-                  <th>Rol</th>
-                  <th>Kayıt Tarihi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map(u => (
-                  <tr key={u.id}>
-                    <td>@{u.username}</td>
-                    <td>{u.email}</td>
-                    <td><span className={styles.badge}>{u.role}</span></td>
-                    <td>{new Date(u.createdAt).toLocaleDateString('tr-TR')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {activeTab === 'users' && (
+              <>
+                <h2 className={styles.sectionTitle}>👥 Tüm Kullanıcılar</h2>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Kullanıcı Adı</th>
+                      <th>Email</th>
+                      <th>Rol</th>
+                      <th>Durum</th>
+                      <th>İşlem</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {users.map(u => (
+                      <tr key={u.id}>
+                        <td>@{u.username}</td>
+                        <td>{u.email}</td>
+                        <td><span className={styles.badge}>{u.role}</span></td>
+                        <td>
+                          <span style={{ color: u.status === 'Banned' ? 'var(--color-error)' : 'var(--color-success)' }}>
+                            {u.status}
+                          </span>
+                        </td>
+                        <td>
+                          {u.role !== 'Admin' && (
+                            <button 
+                              onClick={() => toggleBan(u.id)}
+                              style={{ 
+                                padding: '4px 8px', 
+                                borderRadius: '4px',
+                                background: u.status === 'Banned' ? 'var(--color-success-light)' : 'var(--color-error-light)',
+                                color: u.status === 'Banned' ? 'var(--color-success)' : 'var(--color-error)',
+                                border: 'none',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              {u.status === 'Banned' ? 'Ban Kaldır' : 'Banla'}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
+
+            {activeTab === 'podcasts' && (
+              <>
+                <h2 className={styles.sectionTitle}>🎙 Tüm Podcastler</h2>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Başlık</th>
+                      <th>Yükleyen</th>
+                      <th>Görüntülenme</th>
+                      <th>Durum</th>
+                      <th>İşlem</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {podcasts.map(p => (
+                      <tr key={p.id}>
+                        <td>{p.title}</td>
+                        <td>@{p.username}</td>
+                        <td>{p.viewCount}</td>
+                        <td>
+                          <span style={{ color: p.status === 'Deleted' ? 'var(--color-error)' : 'var(--color-text-secondary)' }}>
+                            {p.status}
+                          </span>
+                        </td>
+                        <td>
+                          {p.status !== 'Deleted' && (
+                            <button 
+                              onClick={() => deletePodcast(p.id)}
+                              style={{ 
+                                padding: '4px 8px', 
+                                borderRadius: '4px',
+                                background: 'var(--color-error-light)',
+                                color: 'var(--color-error)',
+                                border: 'none',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              Sil
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
           </div>
 
         </div>
