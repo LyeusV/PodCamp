@@ -1,5 +1,6 @@
 services:
   frontend:
+    container_name: podcamp-frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
@@ -13,8 +14,11 @@ services:
       - WATCHPACK_POLLING=true
     depends_on:
       - backend
+    networks:
+      - podcamp-net
 
   backend:
+    container_name: podcamp-backend
     build:
       context: ./backend
       dockerfile: Dockerfile.dev
@@ -45,8 +49,11 @@ services:
         condition: service_healthy
       minio:
         condition: service_started
+    networks:
+      - podcamp-net
 
   db:
+    container_name: podcamp-db
     image: postgres:16-alpine
     ports:
       - "5432:5432"
@@ -61,8 +68,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - podcamp-net
 
   minio:
+    container_name: podcamp-minio
     image: minio/minio
     ports:
       - "9000:9000"
@@ -73,7 +83,13 @@ services:
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"
+    networks:
+      - podcamp-net
 
 volumes:
   pgdata:
   minio_data:
+
+networks:
+  podcamp-net:
+    driver: bridge
