@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
+using System.Text.Json;
 using PodCamp.Core.Entities;
 using PodCamp.Core.Enums;
 using PodCamp.Core.Interfaces;
@@ -9,10 +11,21 @@ namespace PodCamp.Infrastructure.Services;
 public class PodcastService : IPodcastService
 {
     private readonly AppDbContext _context;
+    private readonly IDistributedCache _cache;
 
-    public PodcastService(AppDbContext context)
+    public PodcastService(AppDbContext context, IDistributedCache cache)
     {
         _context = context;
+        _cache = cache;
+    }
+
+    private async Task InvalidatePublicCachesAsync()
+    {
+        // Simple invalidation: we could use a more sophisticated approach with keys
+        // but for now, let's just clear the main entry points
+        await _cache.RemoveAsync("trending_1_20");
+        await _cache.RemoveAsync("latest_1_20");
+        // We could also use Redis SCAN to find and remove all keys with a prefix if we had a direct Redis multiplexer
     }
 
     public async Task<PodcastListResult> GetPodcastsAsync(PodcastFilter filter)
@@ -101,6 +114,7 @@ public class PodcastService : IPodcastService
 
         _context.Podcasts.Add(podcast);
         await _context.SaveChangesAsync();
+        await InvalidatePublicCachesAsync();
 
         // Reload with navigation properties
         return (await GetPodcastByIdAsync(podcast.Id))!;
@@ -117,6 +131,7 @@ public class PodcastService : IPodcastService
         if (request.CoverImageUrl != null) podcast.CoverImageUrl = request.CoverImageUrl;
 
         await _context.SaveChangesAsync();
+        await InvalidatePublicCachesAsync();
         return true;
     }
 
@@ -127,6 +142,7 @@ public class PodcastService : IPodcastService
 
         podcast.Status = PodcastStatus.Deleted;
         await _context.SaveChangesAsync();
+        await InvalidatePublicCachesAsync();
         return true;
     }
 
@@ -139,6 +155,7 @@ public class PodcastService : IPodcastService
         {
             _context.Likes.Remove(existing);
             await _context.SaveChangesAsync();
+            await InvalidatePublicCachesAsync();
             return false; // Unliked
         }
 
@@ -149,6 +166,7 @@ public class PodcastService : IPodcastService
             UserId = userId
         });
         await _context.SaveChangesAsync();
+        await InvalidatePublicCachesAsync();
         return true; // Liked
     }
 
@@ -204,6 +222,14 @@ public class PodcastService : IPodcastService
 
     public async Task<PodcastListResult> GetTrendingAsync(int page = 1, int pageSize = 20)
     {
+        var cacheKey = $"trending_{page}_{pageSize}";
+        var cachedData = await _cache.GetStringAsync(cacheKey);
+
+        if (!string.IsNullOrEmpty(cachedData))
+        {
+            return JsonSerializer.Deserialize<PodcastListResult>(cachedData)!;
+        }
+
         // Trending = most likes in last 7 days + view count
         var sevenDaysAgo = DateTime.UtcNow.AddDays(-7);
 
@@ -218,17 +244,32 @@ public class PodcastService : IPodcastService
         var totalCount = await query.CountAsync();
         var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
 
-        return new PodcastListResult
+        var result = new PodcastListResult
         {
-            Items = items.Select(MapToDetailDto).ToList(),
+            Items = items.Select(p => MapToDetailDto(p, null)).ToList(),
             TotalCount = totalCount,
             Page = page,
             PageSize = pageSize
         };
+
+        await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(result), new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10)
+        });
+
+        return result;
     }
 
     public async Task<PodcastListResult> GetLatestAsync(int page = 1, int pageSize = 20)
     {
+        var cacheKey = $"latest_{page}_{pageSize}";
+        var cachedData = await _cache.GetStringAsync(cacheKey);
+
+        if (!string.IsNullOrEmpty(cachedData))
+        {
+            return JsonSerializer.Deserialize<PodcastListResult>(cachedData)!;
+        }
+
         var query = _context.Podcasts
             .Include(p => p.User)
             .Include(p => p.Category)
@@ -239,13 +280,20 @@ public class PodcastService : IPodcastService
         var totalCount = await query.CountAsync();
         var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
 
-        return new PodcastListResult
+        var result = new PodcastListResult
         {
-            Items = items.Select(MapToDetailDto).ToList(),
+            Items = items.Select(p => MapToDetailDto(p, null)).ToList(),
             TotalCount = totalCount,
             Page = page,
             PageSize = pageSize
         };
+
+        await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(result), new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
+        });
+
+        return result;
     }
 
     public async Task<PodcastListResult> GetUserPodcastsAsync(Guid userId, int page = 1, int pageSize = 20)

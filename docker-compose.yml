@@ -29,10 +29,13 @@ services:
       - MinIO__SecretKey=${MINIO_SECRET_KEY}
       - MinIO__PublicUrl=${MINIO_PUBLIC_URL}
       - Cors__Origins__0=${CORS_ORIGIN}
+      - Redis__ConnectionString=redis:6379
     depends_on:
       db:
         condition: service_healthy
       minio:
+        condition: service_started
+      redis:
         condition: service_started
     restart: unless-stopped
 
@@ -51,6 +54,12 @@ services:
       retries: 5
     restart: unless-stopped
 
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
   minio:
     image: minio/minio
     ports:
@@ -67,3 +76,4 @@ services:
 volumes:
   pgdata:
   minio_data:
+  redis_data:

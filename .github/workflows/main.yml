@@ -1,0 +1,55 @@
+name: PodCamp CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+    - name: Restore dependencies
+      run: dotnet restore backend/PodCamp.sln
+    - name: Build
+      run: dotnet build backend/PodCamp.sln --no-restore
+    - name: Test
+      run: dotnet test backend/PodCamp.sln --no-build --verbosity normal
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+    - name: Install dependencies
+      run: npm ci
+      working-directory: frontend
+    - name: Build
+      run: npm run build
+      working-directory: frontend
+
+  build-docker:
+    needs: [build-backend, build-frontend]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+    - name: Build Backend Image
+      run: |
+        docker build -t podcamp-backend ./backend
+    - name: Build Frontend Image
+      run: |
+        docker build -t podcamp-frontend ./frontend
