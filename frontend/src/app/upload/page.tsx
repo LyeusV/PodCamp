@@ -91,12 +91,13 @@ export default function UploadPage() {
     }
 
     try {
-      await podcastService.create(formData);
+      await podcastService.create(formData, (val) => setProgress(val));
       setSuccess(true);
     } catch (err: any) {
       setError(err.response?.data?.error || 'Upload failed');
     } finally {
       setUploading(false);
+      setProgress(0);
     }
   };
 

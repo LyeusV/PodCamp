@@ -49,15 +49,14 @@ export const podcastService = {
     return response.data;
   },
 
-  async create(formData: FormData): Promise<Podcast> {
+  async create(formData: FormData, onProgress?: (progress: number) => void): Promise<Podcast> {
     const response = await api.post<Podcast>('/podcast', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
       onUploadProgress: (progressEvent) => {
-        // Progress can be tracked via callback
         const percentCompleted = Math.round(
           (progressEvent.loaded * 100) / (progressEvent.total || 1)
         );
-        console.log(`Upload progress: ${percentCompleted}%`);
+        if (onProgress) onProgress(percentCompleted);
       },
     });
     return response.data;
