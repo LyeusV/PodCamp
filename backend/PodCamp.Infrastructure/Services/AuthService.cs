@@ -88,12 +88,12 @@ public class AuthService : IAuthService
         };
     }
 
-    public async Task<AuthResult> RefreshTokenAsync(string refreshToken)
+    public Task<AuthResult> RefreshTokenAsync(string refreshToken)
     {
         // In a production app, you'd validate the refresh token from a store
         // For now, we generate new tokens
         // TODO: Implement refresh token storage and validation
-        return new AuthResult { Success = false, Error = "Invalid refresh token" };
+        return Task.FromResult(new AuthResult { Success = false, Error = "Invalid refresh token" });
     }
 
     public string GenerateAccessToken(User user)

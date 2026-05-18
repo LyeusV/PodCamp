@@ -310,7 +310,7 @@ public class PodcastService : IPodcastService
 
         return new PodcastListResult
         {
-            Items = items.Select(MapToDetailDto).ToList(),
+            Items = items.Select(p => MapToDetailDto(p)).ToList(),
             TotalCount = totalCount,
             Page = page,
             PageSize = pageSize
@@ -337,7 +337,7 @@ public class PodcastService : IPodcastService
 
         return new PodcastListResult
         {
-            Items = items.Select(MapToDetailDto).ToList(),
+            Items = items.Select(p => MapToDetailDto(p)).ToList(),
             TotalCount = totalCount,
             Page = page,
             PageSize = pageSize

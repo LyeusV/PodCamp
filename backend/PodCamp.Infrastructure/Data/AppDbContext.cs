@@ -87,7 +87,7 @@ public class AppDbContext : DbContext
                 .HasForeignKey(e => e.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
             entity.HasOne(e => e.Podcast)
-                .WithMany()
+                .WithMany(p => p.Bookmarks)
                 .HasForeignKey(e => e.PodcastId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
