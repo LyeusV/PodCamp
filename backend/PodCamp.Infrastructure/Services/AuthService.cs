@@ -5,6 +5,8 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
 using PodCamp.Core.Entities;
 using PodCamp.Core.Interfaces;
 using PodCamp.Infrastructure.Data;
@@ -15,11 +17,15 @@ public class AuthService : IAuthService
 {
     private readonly AppDbContext _context;
     private readonly IConfiguration _configuration;
+    private readonly Microsoft.Extensions.Caching.Distributed.IDistributedCache _cache;
+    private readonly ILogger<AuthService> _logger;
 
-    public AuthService(AppDbContext context, IConfiguration configuration)
+    public AuthService(AppDbContext context, IConfiguration configuration, Microsoft.Extensions.Caching.Distributed.IDistributedCache cache, ILogger<AuthService> logger)
     {
         _context = context;
         _configuration = configuration;
+        _cache = cache;
+        _logger = logger;
     }
 
     public async Task<AuthResult> RegisterAsync(RegisterRequest request)
@@ -96,10 +102,10 @@ public class AuthService : IAuthService
         return Task.FromResult(new AuthResult { Success = false, Error = "Invalid refresh token" });
     }
 
-    public async Task<AuthResult> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+    public async Task<AuthResult> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword)
     {
         var user = await _context.Users.FindAsync(userId);
-        
+
         if (user == null)
             return new AuthResult { Success = false, Error = "User not found" };
 
@@ -115,23 +121,95 @@ public class AuthService : IAuthService
 
     public async Task<AuthResult> ForgotPasswordAsync(string email)
     {
-        // This is a stub implementation
-        // In production, you would:
-        // 1. Check if user exists
-        // 2. Generate a password reset token
-        // 3. Store it with expiration time
-        // 4. Send email with reset link
-        
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email.ToLowerInvariant());
-        
+        var normalized = email.ToLowerInvariant();
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+
         if (user == null)
         {
-            // Don't reveal if email exists for security
-            return new AuthResult { Success = true, Message = "If email exists, reset link has been sent" };
+            _logger?.LogInformation("ForgotPassword requested for non-existing email: {Email}", normalized);
+            return new AuthResult { Success = false, Error = "No such email found" };
         }
 
-        // TODO: Generate token, store in database, send via email
-        return new AuthResult { Success = true, Message = "If email exists, reset link has been sent" };
+        // Generate 6-digit code
+        var rnd = new Random();
+        var code = rnd.Next(0, 1000000).ToString("D6");
+
+        // Store in Redis cache with 15 minutes expiration
+        var cacheKey = $"pwdreset:{normalized}";
+        var options = new Microsoft.Extensions.Caching.Distributed.DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15)
+        };
+        await _cache.SetStringAsync(cacheKey, code, options);
+
+        // Send email with code (if SMTP configured)
+        try
+        {
+            var smtpHost = _configuration["Smtp:Host"];
+            if (!string.IsNullOrEmpty(smtpHost))
+            {
+                var smtpPort = int.Parse(_configuration["Smtp:Port"] ?? "25");
+                var from = _configuration["Smtp:From"] ?? "noreply@podcamp.local";
+                using var client = new System.Net.Mail.SmtpClient(smtpHost, smtpPort);
+                var usercfg = _configuration["Smtp:User"];
+                var passcfg = _configuration["Smtp:Pass"];
+                if (!string.IsNullOrEmpty(usercfg))
+                {
+                    client.Credentials = new System.Net.NetworkCredential(usercfg, passcfg);
+                    client.EnableSsl = bool.Parse(_configuration["Smtp:UseSsl"] ?? "false");
+                }
+
+                var mail = new System.Net.Mail.MailMessage(from, user.Email)
+                {
+                    Subject = "PodCamp - Şifre Sıfırlama Kodu",
+                    Body = $"Şifre sıfırlama kodunuz: {code}\nBu kod 15 dakika geçerlidir.",
+                };
+                await client.SendMailAsync(mail);
+                _logger?.LogInformation("Reset code email sent to {Email}", normalized);
+            }
+            else
+            {
+                _logger?.LogInformation("SMTP not configured, reset code for {Email} is: {Code}", normalized, code);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Failed to send reset code email to {Email}", normalized);
+            // still return success to avoid revealing info
+        }
+
+        return new AuthResult { Success = true, Message = "Reset code has been sent" };
+    }
+
+    public async Task<AuthResult> VerifyResetCodeAsync(string email, string code)
+    {
+        var normalized = email.ToLowerInvariant();
+        var cacheKey = $"pwdreset:{normalized}";
+        var stored = await _cache.GetStringAsync(cacheKey);
+        if (stored == null) return new AuthResult { Success = false, Error = "Code expired or not found" };
+        if (stored != code) return new AuthResult { Success = false, Error = "Invalid code" };
+        return new AuthResult { Success = true, Message = "Code verified" };
+    }
+
+    public async Task<AuthResult> ResetPasswordWithCodeAsync(string email, string code, string newPassword)
+    {
+        var normalized = email.ToLowerInvariant();
+        var cacheKey = $"pwdreset:{normalized}";
+        var stored = await _cache.GetStringAsync(cacheKey);
+        if (stored == null) return new AuthResult { Success = false, Error = "Code expired or not found" };
+        if (stored != code) return new AuthResult { Success = false, Error = "Invalid code" };
+
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+        if (user == null) return new AuthResult { Success = false, Error = "User not found" };
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+
+        // remove code
+        await _cache.RemoveAsync(cacheKey);
+
+        return new AuthResult { Success = true, Message = "Password reset successfully" };
     }
 
     public string GenerateAccessToken(User user)

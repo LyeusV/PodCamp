@@ -30,6 +30,12 @@ services:
       - MinIO__PublicUrl=${MINIO_PUBLIC_URL}
       - Cors__Origins__0=${CORS_ORIGIN}
       - Redis__ConnectionString=redis:6379
+      - Smtp__Host=${SMTP_HOST}
+      - Smtp__Port=${SMTP_PORT}
+      - Smtp__User=${SMTP_USER}
+      - Smtp__Pass=${SMTP_PASS}
+      - Smtp__From=${SMTP_FROM}
+      - Smtp__UseSsl=${SMTP_USESSL}
     depends_on:
       db:
         condition: service_healthy

@@ -166,7 +166,17 @@ MINIO_PUBLIC_URL=https://storage.alanadi.com
 
 # CORS
 CORS_ORIGIN=https://alanadi.com
+
+# SMTP / Email
+SMTP_HOST=smtp.yourprovider.com
+SMTP_PORT=587
+SMTP_USER=your-smtp-username
+SMTP_PASS=your-smtp-password
+SMTP_FROM=noreply@alanadi.com
+SMTP_USESSL=true
 ```
+
+SMTP değerlerini doldurursanız şifre sıfırlama kodu gerçek e-posta olarak gönderilir. Değerler boş kalırsa geliştirme modunda kod backend loglarına düşer.
 
 ### 2. Production build ve çalıştır
 

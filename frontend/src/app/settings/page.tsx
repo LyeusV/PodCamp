@@ -16,6 +16,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const { t, mounted, locale, setLocale } = useLocale();
   const { user, isAuthenticated, loadUser } = useAuthStore();
+  const [authChecked, setAuthChecked] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -38,14 +39,19 @@ export default function SettingsPage() {
   const [passwordError, setPasswordError] = useState('');
 
   useEffect(() => {
-    loadUser();
+    const hydrateAuth = async () => {
+      await loadUser();
+      setAuthChecked(true);
+    };
+
+    hydrateAuth();
   }, [loadUser]);
 
   useEffect(() => {
-    if (mounted && !isAuthenticated && !user) {
+    if (mounted && authChecked && !isAuthenticated && !user) {
       router.push(routes.login);
     }
-  }, [mounted, isAuthenticated, user, router]);
+  }, [mounted, authChecked, isAuthenticated, user, router]);
 
   useEffect(() => {
     if (user) {

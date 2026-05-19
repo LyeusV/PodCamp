@@ -7,8 +7,10 @@ public interface IAuthService
     Task<AuthResult> RegisterAsync(RegisterRequest request);
     Task<AuthResult> LoginAsync(LoginRequest request);
     Task<AuthResult> RefreshTokenAsync(string refreshToken);
-    Task<AuthResult> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
+    Task<AuthResult> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword);
     Task<AuthResult> ForgotPasswordAsync(string email);
+    Task<AuthResult> VerifyResetCodeAsync(string email, string code);
+    Task<AuthResult> ResetPasswordWithCodeAsync(string email, string code, string newPassword);
     string GenerateAccessToken(User user);
     string GenerateRefreshToken();
 }

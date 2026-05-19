@@ -83,8 +83,8 @@ public class AuthController : ControllerBase
             return BadRequest(new { error = "Password must be at least 6 characters" });
         }
 
-        var userIdClaim = User.FindFirst("sub")?.Value;
-        if (!int.TryParse(userIdClaim, out var userId))
+        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdClaim, out var userId))
             return Unauthorized(new { error = "Invalid token" });
 
         var result = await _authService.ChangePasswordAsync(userId, request.CurrentPassword, request.NewPassword);
@@ -108,6 +108,37 @@ public class AuthController : ControllerBase
 
         return Ok(result);
     }
+
+    [HttpPost("verify-reset-code")]
+    public async Task<IActionResult> VerifyResetCode([FromBody] VerifyResetCodeRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Code))
+            return BadRequest(new { error = "Email and code are required" });
+
+        var result = await _authService.VerifyResetCodeAsync(request.Email, request.Code);
+
+        if (!result.Success)
+            return BadRequest(new { error = result.Error });
+
+        return Ok(result);
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordWithCodeRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Code) || string.IsNullOrWhiteSpace(request.NewPassword))
+            return BadRequest(new { error = "All fields are required" });
+
+        if (request.NewPassword.Length < 6)
+            return BadRequest(new { error = "Password must be at least 6 characters" });
+
+        var result = await _authService.ResetPasswordWithCodeAsync(request.Email, request.Code, request.NewPassword);
+
+        if (!result.Success)
+            return BadRequest(new { error = result.Error });
+
+        return Ok(result);
+    }
 }
 
 public class RefreshRequest
@@ -124,4 +155,17 @@ public class ChangePasswordRequest
 public class ForgotPasswordRequest
 {
     public string Email { get; set; } = string.Empty;
+}
+
+public class VerifyResetCodeRequest
+{
+    public string Email { get; set; } = string.Empty;
+    public string Code { get; set; } = string.Empty;
+}
+
+public class ResetPasswordWithCodeRequest
+{
+    public string Email { get; set; } = string.Empty;
+    public string Code { get; set; } = string.Empty;
+    public string NewPassword { get; set; } = string.Empty;
 }

@@ -7,11 +7,8 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ./frontend/src:/app/src
-      - ./frontend/public:/app/public
-      - ./frontend/package.json:/app/package.json
-      - ./frontend/next.config.ts:/app/next.config.ts
-      - ./frontend/tsconfig.json:/app/tsconfig.json
+      - ./frontend:/app:cached
+      - /app/node_modules
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:5000/api
       - WATCHPACK_POLLING=true
@@ -48,6 +45,12 @@ services:
       - MinIO__PublicUrl=http://localhost:9000
       - Cors__Origins__0=http://localhost:3000
       - Redis__ConnectionString=redis:6379
+      - Smtp__Host=${SMTP_HOST:-}
+      - Smtp__Port=${SMTP_PORT:-587}
+      - Smtp__User=${SMTP_USER:-}
+      - Smtp__Pass=${SMTP_PASS:-}
+      - Smtp__From=${SMTP_FROM:-noreply@podcamp.local}
+      - Smtp__UseSsl=${SMTP_USESSL:-true}
     depends_on:
       db:
         condition: service_healthy
