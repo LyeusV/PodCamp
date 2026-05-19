@@ -130,7 +130,6 @@ export default function SettingsPage() {
 
   return (
     <>
-      <Header />
       <main className={styles.page}>
         <div className={styles.container}>
           <div className={styles.header}>

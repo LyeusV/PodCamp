@@ -94,11 +94,13 @@ export function Header() {
                 <Link href={routes.profile(user.username)} className={styles.avatar} title={user.username}>
                   {user.firstName.charAt(0).toUpperCase()}
                 </Link>
-                <Link href="/settings">
+
+                {/* <Link href="/settings">
                   <button className={styles.iconBtn} title={t('nav.settings') || 'Settings'} aria-label="Settings">
                     <SettingsIcon />
                   </button>
-                </Link>
+                </Link> */}
+
                 <button className={styles.iconBtn} onClick={handleLogout} title={t('nav.logout')} aria-label="Log Out">
                   <LogOutIcon />
                 </button>

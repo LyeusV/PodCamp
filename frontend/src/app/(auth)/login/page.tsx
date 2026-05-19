@@ -42,10 +42,6 @@ export default function LoginPage() {
       <div className={styles.authGlow} />
       <div className={styles.authGlow2} />
 
-      {/* Theme toggle */}
-      <button className={styles.themeToggle} onClick={toggleTheme}>
-        {theme === 'dark' ? '☀️' : '🌙'}
-      </button>
 
       <div className={styles.authCard}>
         <div className={styles.authHeader}>

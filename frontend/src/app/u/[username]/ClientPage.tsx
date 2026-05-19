@@ -83,7 +83,6 @@ export default function ProfilePage() {
   if (!mounted || loading) {
     return (
       <>
-        <Header />
         <main className={styles.page}>
           <div className={styles.loading}><div className={styles.spinner} /></div>
         </main>
@@ -95,7 +94,6 @@ export default function ProfilePage() {
 
   return (
     <>
-      <Header />
       <main className={styles.page}>
         <div className={styles.container}>
           {/* Profile header */}

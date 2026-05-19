@@ -106,7 +106,6 @@ export default function UploadPage() {
   if (success) {
     return (
       <>
-        <Header />
         <main className={styles.page}>
           <div className={styles.container}>
             <div className={styles.successCard}>
