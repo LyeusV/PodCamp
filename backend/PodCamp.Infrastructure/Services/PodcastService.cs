@@ -351,6 +351,29 @@ public class PodcastService : IPodcastService
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
     }
 
+    public async Task PopulateUserSpecificDataAsync(PodcastListResult result, Guid userId)
+    {
+        if (result.Items == null || !result.Items.Any()) return;
+
+        var podcastIds = result.Items.Select(i => i.Id).ToList();
+        
+        var userLikes = await _context.Likes
+            .Where(l => l.UserId == userId && podcastIds.Contains(l.PodcastId))
+            .Select(l => l.PodcastId)
+            .ToListAsync();
+            
+        var userBookmarks = await _context.Bookmarks
+            .Where(b => b.UserId == userId && podcastIds.Contains(b.PodcastId))
+            .Select(b => b.PodcastId)
+            .ToListAsync();
+
+        foreach (var item in result.Items)
+        {
+            item.IsLiked = userLikes.Contains(item.Id);
+            item.IsBookmarked = userBookmarks.Contains(item.Id);
+        }
+    }
+
     private static PodcastDetailDto MapToDetailDto(Podcast p, Guid? userId = null) => new()
     {
         Id = p.Id,

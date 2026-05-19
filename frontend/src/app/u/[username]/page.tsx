@@ -2,11 +2,12 @@ import { Metadata, ResolvingMetadata } from 'next';
 import ClientPage from './ClientPage';
 
 type Props = {
-  params: { username: string };
+  params: Promise<{ username: string }>;
 };
 
 export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
-  const username = params.username;
+  const resolvedParams = await params;
+  const username = resolvedParams.username;
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
   
   try {

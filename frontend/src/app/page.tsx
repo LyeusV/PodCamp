@@ -5,6 +5,7 @@ import { PodcastCard } from '@/components/podcast/PodcastCard';
 import { useLocale } from '@/hooks/useLocale';
 import { podcastService, categoryService } from '@/services/podcastService';
 import { Podcast, Category } from '@/types';
+import { MicrophoneIcon, FlameIcon, SparklesIcon, FolderIcon } from '@/components/ui/Icons/icons';
 import styles from './page.module.css';
 
 export default function Home() {
@@ -33,13 +34,14 @@ export default function Home() {
   if (!mounted) return null;
 
   return (
-      <>
+    <>
       <main className={styles.main}>
         {/* Hero Section */}
         <section className={styles.hero}>
           <div className={styles.heroContent}>
             <h1 className={styles.heroTitle}>
               {t('home.welcome')} <span className={styles.gradientText}>🎙</span>
+              {/* {t('home.welcome')} <span className={styles.gradientText}><MicrophoneIcon /></span> */}
             </h1>
             <p className={styles.heroDescription}>
               {t('home.welcomeDesc')}
@@ -60,7 +62,7 @@ export default function Home() {
         <section className={styles.section}>
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>🔥 {t('home.trending')}</h2>
+              <h2 className={styles.sectionTitle}><FlameIcon /> {t('home.trending')}</h2>
               <a href="/explore?sort=popular" className={styles.seeAll}>{t('common.seeAll')}</a>
             </div>
             {loading ? (
@@ -81,7 +83,7 @@ export default function Home() {
         <section className={styles.section}>
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>✨ {t('home.latest')}</h2>
+              <h2 className={styles.sectionTitle}><SparklesIcon /> {t('home.latest')}</h2>
               <a href="/explore?sort=latest" className={styles.seeAll}>{t('common.seeAll')}</a>
             </div>
             {loading ? (
@@ -101,7 +103,7 @@ export default function Home() {
         {/* Categories */}
         <section className={styles.section}>
           <div className={styles.container}>
-            <h2 className={styles.sectionTitle}>📂 {t('home.categories')}</h2>
+            <h2 className={styles.sectionTitle}><FolderIcon /> {t('home.categories')}</h2>
             {loading ? (
               <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.loading')}</div>
             ) : (
@@ -116,6 +118,6 @@ export default function Home() {
           </div>
         </section>
       </main>
-      </>
+    </>
   );
 }

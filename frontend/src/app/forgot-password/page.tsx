@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { routes } from '@/constants/routes';
 import styles from '../(auth)/auth.module.css';
-import { LockIcon, MailIcon, ShieldIcon } from '@/components/ui/Icons/icons';
+import { LockIcon, MailIcon, ShieldIcon, MicrophoneIcon } from '@/components/ui/Icons/icons';
 import api from '@/lib/api';
 
 type ForgotPasswordStep = 'request' | 'verify' | 'reset';
@@ -135,7 +135,7 @@ export default function ForgotPasswordPage() {
       <div className={styles.authCard}>
         <div className={styles.authHeader}>
           <Link href={routes.home} className={styles.authLogo}>
-            <div className={styles.logoIcon}>🎙</div>
+            <div className={styles.logoIcon}><MicrophoneIcon /></div>
             <span className={styles.logoText}>PodCamp</span>
           </Link>
           <div className={styles.stepper} aria-label="Şifre sıfırlama adımları">

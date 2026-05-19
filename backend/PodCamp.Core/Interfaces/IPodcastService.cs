@@ -18,6 +18,7 @@ public interface IPodcastService
     Task<PodcastListResult> GetUserPodcastsAsync(Guid userId, int page = 1, int pageSize = 20);
     Task<PodcastListResult> GetFeedAsync(Guid userId, int page = 1, int pageSize = 20);
     Task IncrementViewCountAsync(Guid podcastId);
+    Task PopulateUserSpecificDataAsync(PodcastListResult result, Guid userId);
 }
 
 public class PodcastFilter

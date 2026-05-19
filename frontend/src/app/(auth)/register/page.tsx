@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/authStore';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { routes } from '@/constants/routes';
+import { MicrophoneIcon } from '@/components/ui/Icons/icons';
 import styles from '../auth.module.css';
 
 export default function RegisterPage() {
@@ -57,7 +58,7 @@ export default function RegisterPage() {
       <div className={styles.authCard}>
         <div className={styles.authHeader}>
           <Link href={routes.home} className={styles.authLogo}>
-            <div className={styles.logoIcon}>🎙</div>
+            <div className={styles.logoIcon}><MicrophoneIcon /></div>
             <span className={styles.logoText}>PodCamp</span>
           </Link>
           <h1 className={styles.authTitle}>{t('auth.register.title')}</h1>

@@ -14,6 +14,7 @@ import { usePlayerStore } from '@/store/playerStore';
 import { Podcast, UserProfile } from '@/types';
 import { routes } from '@/constants/routes';
 import api from '@/lib/api';
+import { MicrophoneIcon } from '@/components/ui/Icons/icons';
 import styles from './profile.module.css';
 
 function formatDate(dateStr: string): string {
@@ -158,14 +159,14 @@ export default function ProfilePage() {
               className={`${styles.tab} ${activeTab === 'podcasts' ? styles.active : ''}`}
               onClick={() => setActiveTab('podcasts')}
             >
-              🎙 {t('profile.podcasts')} ({profile.podcastCount})
+              <><MicrophoneIcon /> {t('profile.podcasts')} ({profile.podcastCount})</>
             </button>
           </div>
 
           {/* Content */}
           {podcasts.length === 0 ? (
             <div className={styles.empty}>
-              <div className={styles.emptyIcon}>🎙</div>
+              <div className={styles.emptyIcon}><MicrophoneIcon /></div>
               <p>{t('common.empty')}</p>
             </div>
           ) : (

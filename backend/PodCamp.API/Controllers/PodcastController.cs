@@ -41,6 +41,11 @@ public class PodcastController : ControllerBase
             SortBy = sortBy
         };
         var result = await _podcastService.GetPodcastsAsync(filter);
+        var userId = GetCurrentUserId();
+        if (userId.HasValue)
+        {
+            await _podcastService.PopulateUserSpecificDataAsync(result, userId.Value);
+        }
         return Ok(result);
     }
 
@@ -168,6 +173,11 @@ public class PodcastController : ControllerBase
     public async Task<IActionResult> GetTrending([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
         var result = await _podcastService.GetTrendingAsync(page, Math.Min(pageSize, 50));
+        var userId = GetCurrentUserId();
+        if (userId.HasValue)
+        {
+            await _podcastService.PopulateUserSpecificDataAsync(result, userId.Value);
+        }
         return Ok(result);
     }
 
@@ -175,6 +185,11 @@ public class PodcastController : ControllerBase
     public async Task<IActionResult> GetLatest([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
         var result = await _podcastService.GetLatestAsync(page, Math.Min(pageSize, 50));
+        var userId = GetCurrentUserId();
+        if (userId.HasValue)
+        {
+            await _podcastService.PopulateUserSpecificDataAsync(result, userId.Value);
+        }
         return Ok(result);
     }
 

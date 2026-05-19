@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import WaveSurfer from 'wavesurfer.js';
+import { MicrophoneIcon } from '@/components/ui/Icons/icons';
 import styles from './AudioPlayer.module.css';
 
 interface AudioPlayerProps {
@@ -121,7 +122,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
       <div className={styles.playerInner}>
         {/* Cover */}
         <div className={styles.cover}>
-          {coverUrl ? <img src={coverUrl} alt={title} /> : '🎙'}
+          {coverUrl ? <img src={coverUrl} alt={title} /> : <MicrophoneIcon />}
         </div>
 
         {/* Track info */}

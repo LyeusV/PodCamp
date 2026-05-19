@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Podcast } from '@/types';
 import { routes } from '@/constants/routes';
 import { usePlayerStore } from '@/store/playerStore';
+import { MicrophoneIcon, PlayIcon, HeartFillIcon, HeartIcon, EyeIcon, CommentIcon } from '@/components/ui/Icons/icons';
 import styles from './PodcastCard.module.css';
 
 function formatDuration(seconds: number): string {
@@ -45,11 +46,11 @@ export function PodcastCard({ podcast, variant = 'vertical' }: PodcastCardProps)
         {podcast.coverImageUrl ? (
           <img src={podcast.coverImageUrl} alt={podcast.title} className={styles.coverImage} />
         ) : (
-          <div className={styles.coverPlaceholder}>🎙</div>
+          <div className={styles.coverPlaceholder}><MicrophoneIcon /></div>
         )}
 
         <div className={styles.playOverlay} onClick={handlePlay}>
-          <div className={styles.playIcon}>▶</div>
+          <div className={styles.playIcon}><PlayIcon /></div>
         </div>
 
         {podcast.duration > 0 && (
@@ -70,9 +71,14 @@ export function PodcastCard({ podcast, variant = 'vertical' }: PodcastCardProps)
           @{podcast.user.username}
         </div>
         <div className={styles.meta}>
-          <span className={styles.metaItem}>❤️ {formatCount(podcast.likeCount)}</span>
-          <span className={styles.metaItem}>👁 {formatCount(podcast.viewCount)}</span>
-          <span className={styles.metaItem}>💬 {formatCount(podcast.commentCount)}</span>
+          <span className={styles.metaItem}>
+            <span style={{ display: 'flex', color: podcast.isLiked ? 'var(--color-error)' : undefined }}>
+              {podcast.isLiked ? <HeartFillIcon /> : <HeartIcon />}
+            </span>
+            {formatCount(podcast.likeCount)}
+          </span>
+          <span className={styles.metaItem}><EyeIcon /> {formatCount(podcast.viewCount)}</span>
+          <span className={styles.metaItem}><CommentIcon /> {formatCount(podcast.commentCount)}</span>
         </div>
       </div>
     </Link>

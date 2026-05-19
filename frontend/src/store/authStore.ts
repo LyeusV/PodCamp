@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { User } from '@/types';
 import { authService } from '@/services/authService';
+import api from '@/lib/api';
 
 interface AuthState {
   user: User | null;

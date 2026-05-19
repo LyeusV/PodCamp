@@ -110,6 +110,11 @@ public class UserController : ControllerBase
     public async Task<IActionResult> GetUserPodcasts(Guid id, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
         var result = await _podcastService.GetUserPodcastsAsync(id, page, Math.Min(pageSize, 50));
+        var currentUserId = GetCurrentUserId();
+        if (currentUserId.HasValue)
+        {
+            await _podcastService.PopulateUserSpecificDataAsync(result, currentUserId.Value);
+        }
         return Ok(result);
     }
 

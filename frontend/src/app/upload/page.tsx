@@ -11,6 +11,7 @@ import { podcastService, categoryService } from '@/services/podcastService';
 import { Category } from '@/types';
 import { config } from '@/constants/config';
 import { routes } from '@/constants/routes';
+import { MicrophoneIcon } from '@/components/ui/Icons/icons';
 import styles from './upload.module.css';
 
 export default function UploadPage() {
@@ -176,7 +177,7 @@ export default function UploadPage() {
             {/* Cover + fields */}
             <div className={styles.coverUpload}>
               <div className={styles.coverPreview}>
-                {coverPreview ? <img src={coverPreview} alt="Cover" /> : '🎙'}
+                {coverPreview ? <img src={coverPreview} alt="Cover" /> : <MicrophoneIcon />}
               </div>
               <div className={styles.coverRight}>
                 <div className={`${styles.uploadZone} ${coverFile ? styles.hasFile : ''}`} style={{ padding: 'var(--spacing-lg)' }}>

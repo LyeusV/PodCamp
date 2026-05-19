@@ -14,6 +14,7 @@ import { podcastService } from '@/services/podcastService';
 import { Podcast, Comment } from '@/types';
 import { routes } from '@/constants/routes';
 import api from '@/lib/api';
+import { MicrophoneIcon, HeartFillIcon, HeartIcon, EyeIcon, CommentIcon, PlayIcon } from '@/components/ui/Icons/icons';
 import styles from './detail.module.css';
 
 function formatDate(dateStr: string): string {
@@ -93,7 +94,7 @@ export default function PodcastDetailPage() {
       const result = await podcastService.toggleLike(podcastId);
       setIsLiked(result.isLiked);
       setLikeCount(prev => result.isLiked ? prev + 1 : prev - 1);
-    } catch {}
+    } catch { }
   };
 
   const handleBookmark = async () => {
@@ -101,7 +102,7 @@ export default function PodcastDetailPage() {
     try {
       const result = await podcastService.toggleBookmark(podcastId);
       setIsBookmarked(result.isBookmarked);
-    } catch {}
+    } catch { }
   };
 
   const handleComment = async (e: React.FormEvent) => {
@@ -115,7 +116,7 @@ export default function PodcastDetailPage() {
       });
       setComments(prev => [{ ...res.data, replies: [] }, ...prev]);
       setCommentText('');
-    } catch {}
+    } catch { }
   };
 
   const handleReply = async (parentId: string) => {
@@ -134,7 +135,7 @@ export default function PodcastDetailPage() {
       ));
       setReplyText('');
       setReplyingTo(null);
-    } catch {}
+    } catch { }
   };
 
   if (!mounted || loading) {
@@ -152,7 +153,6 @@ export default function PodcastDetailPage() {
 
   return (
     <>
-      <Header />
       <main className={styles.page}>
         <div className={styles.container}>
           {/* Hero */}
@@ -160,7 +160,7 @@ export default function PodcastDetailPage() {
             <div className={styles.cover}>
               {podcast.coverImageUrl ? (
                 <img src={podcast.coverImageUrl} alt={podcast.title} />
-              ) : '🎙'}
+              ) : <MicrophoneIcon />}
             </div>
 
             <div className={styles.details}>
@@ -184,17 +184,19 @@ export default function PodcastDetailPage() {
 
               <div className={styles.stats}>
                 <div className={styles.stat}>
-                  <span>❤️</span>
+                  <span style={{ display: 'flex', color: isLiked ? 'var(--color-error)' : undefined }}>
+                    {isLiked ? <HeartFillIcon /> : <HeartIcon />}
+                  </span>
                   <span className={styles.statValue}>{likeCount}</span>
                   <span>{t('podcast.likes')}</span>
                 </div>
                 <div className={styles.stat}>
-                  <span>👁</span>
+                  <span><EyeIcon /></span>
                   <span className={styles.statValue}>{podcast.viewCount}</span>
                   <span>{t('podcast.views')}</span>
                 </div>
                 <div className={styles.stat}>
-                  <span>💬</span>
+                  <span><CommentIcon /></span>
                   <span className={styles.statValue}>{comments.length}</span>
                   <span>{t('podcast.comments')}</span>
                 </div>
@@ -202,15 +204,15 @@ export default function PodcastDetailPage() {
 
               <div className={styles.actions}>
                 <Button variant="gradient" size="lg" onClick={handlePlay}>
-                  ▶ {t('podcast.play')}
+                  <PlayIcon /> {t('podcast.play')}
                 </Button>
                 <button
                   className={`${styles.actionBtn} ${isLiked ? styles.liked : ''}`}
                   onClick={handleLike}
                 >
-                  {isLiked ? '❤️' : '🤍'} {likeCount}
+                  {isLiked ? <HeartFillIcon /> : <HeartIcon />} {likeCount}
                 </button>
-                <button 
+                <button
                   className={`${styles.actionBtn} ${isBookmarked ? styles.bookmarked : ''}`}
                   onClick={handleBookmark}
                 >
@@ -220,8 +222,8 @@ export default function PodcastDetailPage() {
                   🔗 {t('podcast.share')}
                 </button>
                 {(user?.username === podcast.user.username || user?.role === 'Admin') && (
-                  <button 
-                    className={styles.actionBtn} 
+                  <button
+                    className={styles.actionBtn}
                     style={{ color: 'var(--color-error)' }}
                     onClick={async () => {
                       if (window.confirm(t('common.confirm') + '?')) {
@@ -253,7 +255,7 @@ export default function PodcastDetailPage() {
           {/* Comments */}
           <div className={styles.commentsSection}>
             <h3 className={styles.commentsHeader}>
-              💬 {t('podcast.comments')} ({comments.length})
+              <CommentIcon /> {t('podcast.comments')} ({comments.length})
             </h3>
 
             {/* Comment form */}
@@ -299,7 +301,7 @@ export default function PodcastDetailPage() {
                         className={styles.replyBtn}
                         onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
                       >
-                        💬 {t('comment.reply')}
+                        <CommentIcon /> {t('comment.reply')}
                       </button>
                     )}
 

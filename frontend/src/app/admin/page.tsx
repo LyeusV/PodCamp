@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useLocale } from '@/hooks/useLocale';
 import { routes } from '@/constants/routes';
 import api from '@/lib/api';
+import { MicrophoneIcon } from '@/components/ui/Icons/icons';
 import styles from './admin.module.css';
 
 interface Stats {
@@ -214,7 +215,7 @@ export default function AdminPage() {
 
             {activeTab === 'podcasts' && (
               <>
-                <h2 className={styles.sectionTitle}>🎙 Tüm Podcastler</h2>
+                <h2 className={styles.sectionTitle}><MicrophoneIcon /> Tüm Podcastler</h2>
                 <table className={styles.table}>
                   <thead>
                     <tr>

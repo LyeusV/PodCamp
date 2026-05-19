@@ -35,87 +35,87 @@ export function Header() {
   };
 
   return (
-        <div className={styles.inner}>
-          {/* Logo */}
-          <Link href={routes.home} className={styles.logo}>
-            <div className={styles.logoIcon}>🎙</div>
-            <span>PodCamp</span>
+    <div className={styles.inner}>
+      {/* Logo */}
+      <Link href={routes.home} className={styles.logo}>
+        <div className={styles.logoIcon}><MicrophoneIcon /></div>
+        <span>PodCamp</span>
+      </Link>
+
+      {/* Desktop Navigation */}
+      <nav className={styles.nav}>
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`${styles.navLink} ${isActive(item.href) ? styles.active : ''}`}
+          >
+            <span>{item.icon}</span>
+            <span>{item.label}</span>
           </Link>
+        ))}
+      </nav>
 
-          {/* Desktop Navigation */}
-          <nav className={styles.nav}>
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`${styles.navLink} ${isActive(item.href) ? styles.active : ''}`}
-              >
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
+      {/* Actions */}
+      <div className={styles.actions}>
+        {/* Theme toggle */}
+        {themeMounted && (
+          <button
+            className={styles.iconBtn}
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            title={theme === 'dark' ? t('settings.light') : t('settings.dark')}
+          >
+            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+          </button>
+        )}
+
+        {/* Language toggle */}
+        {localeMounted && (
+          <button
+            className={`${styles.iconBtn} ${styles.langToggle}`}
+            onClick={toggleLocale}
+            aria-label="Toggle language"
+          >
+            {locale === 'tr' ? 'EN' : 'TR'}
+          </button>
+        )}
+
+        {/* Auth state */}
+        {isAuthenticated && user ? (
+          <>
+            {user.role === 'Admin' && (
+              <Link href="/admin">
+                <button className={styles.iconBtn} title="Admin Panel" aria-label="Admin Panel">
+                  <ShieldIcon />
+                </button>
               </Link>
-            ))}
-          </nav>
-
-          {/* Actions */}
-          <div className={styles.actions}>
-            {/* Theme toggle */}
-            {themeMounted && (
-              <button
-                className={styles.iconBtn}
-                onClick={toggleTheme}
-                aria-label="Toggle theme"
-                title={theme === 'dark' ? t('settings.light') : t('settings.dark')}
-              >
-                    {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-              </button>
             )}
+            <Link href={routes.profile(user.username)} className={styles.avatar} title={user.username}>
+              {user.firstName.charAt(0).toUpperCase()}
+            </Link>
 
-            {/* Language toggle */}
-            {localeMounted && (
-              <button
-                className={`${styles.iconBtn} ${styles.langToggle}`}
-                onClick={toggleLocale}
-                aria-label="Toggle language"
-              >
-                {locale === 'tr' ? 'EN' : 'TR'}
-              </button>
-            )}
-
-            {/* Auth state */}
-            {isAuthenticated && user ? (
-              <>
-                {user.role === 'Admin' && (
-                  <Link href="/admin">
-                    <button className={styles.iconBtn} title="Admin Panel" aria-label="Admin Panel">
-                      <ShieldIcon />
-                    </button>
-                  </Link>
-                )}
-                <Link href={routes.profile(user.username)} className={styles.avatar} title={user.username}>
-                  {user.firstName.charAt(0).toUpperCase()}
-                </Link>
-
-                {/* <Link href="/settings">
+            {/* <Link href="/settings">
                   <button className={styles.iconBtn} title={t('nav.settings') || 'Settings'} aria-label="Settings">
                     <SettingsIcon />
                   </button>
                 </Link> */}
 
-                <button className={styles.iconBtn} onClick={handleLogout} title={t('nav.logout')} aria-label="Log Out">
-                  <LogOutIcon />
-                </button>
-              </>
-            ) : (
-              <>
-                <Link href={routes.login}>
-                  <button className={styles.iconBtn} title={t('nav.login')} aria-label="Log In">
-                    <UserIcon />
-                  </button>
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
+            <button className={styles.iconBtn} onClick={handleLogout} title={t('nav.logout')} aria-label="Log Out">
+              <LogOutIcon />
+            </button>
+          </>
+        ) : (
+          <>
+            <Link href={routes.login}>
+              <button className={styles.iconBtn} title={t('nav.login')} aria-label="Log In">
+                <UserIcon />
+              </button>
+            </Link>
+          </>
+        )}
+      </div>
+    </div>
 
   );
 }

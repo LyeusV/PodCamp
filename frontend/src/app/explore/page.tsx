@@ -10,6 +10,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { usePlayerStore } from '@/store/playerStore';
 import { podcastService, categoryService } from '@/services/podcastService';
 import { Podcast, Category } from '@/types';
+import { SearchIcon, SparklesIcon, FlameIcon, EyeIcon, MicrophoneIcon } from '@/components/ui/Icons/icons';
 import styles from './explore.module.css';
 
 export default function ExplorePage() {
@@ -94,7 +95,7 @@ export default function ExplorePage() {
 
             {/* Search */}
             <div className={styles.searchWrapper}>
-              <span className={styles.searchIcon}>🔍</span>
+              <span className={styles.searchIcon}><SearchIcon /></span>
               <input
                 type="text"
                 className={styles.searchInput}
@@ -139,9 +140,9 @@ export default function ExplorePage() {
                     className={`${styles.sortBtn} ${sortBy === sort ? styles.active : ''}`}
                     onClick={() => setSortBy(sort)}
                   >
-                    {sort === 'latest' ? '✨ ' + t('home.latest') :
-                     sort === 'popular' ? '🔥 ' + t('home.trending') :
-                     '👁 ' + t('podcast.views')}
+                    {sort === 'latest' ? <><SparklesIcon /> {t('home.latest')}</> :
+                     sort === 'popular' ? <><FlameIcon /> {t('home.trending')}</> :
+                     <><EyeIcon /> {t('podcast.views')}</>}
                   </button>
                 ))}
               </div>
@@ -154,7 +155,7 @@ export default function ExplorePage() {
               </div>
             ) : podcasts.length === 0 ? (
               <div className={styles.empty}>
-                <div className={styles.emptyIcon}>🎙</div>
+                <div className={styles.emptyIcon}><MicrophoneIcon /></div>
                 <div className={styles.emptyText}>{t('common.empty')}</div>
               </div>
             ) : (
