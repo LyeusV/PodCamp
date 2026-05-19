@@ -85,12 +85,11 @@ export default function ExplorePage() {
 
   return (
     <>
-      <Header />
       <main className={styles.page}>
         <div className={styles.container}>
           {/* Hero */}
           <div className={styles.hero}>
-            <h1 className={styles.heroTitle}>🔍 {t('nav.explore')}</h1>
+            <h1 className={styles.heroTitle}> {t('nav.explore')}</h1>
             <p className={styles.heroDesc}>{t('app.description')}</p>
 
             {/* Search */}

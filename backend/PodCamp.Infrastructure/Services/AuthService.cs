@@ -96,6 +96,44 @@ public class AuthService : IAuthService
         return Task.FromResult(new AuthResult { Success = false, Error = "Invalid refresh token" });
     }
 
+    public async Task<AuthResult> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+    {
+        var user = await _context.Users.FindAsync(userId);
+        
+        if (user == null)
+            return new AuthResult { Success = false, Error = "User not found" };
+
+        if (!BCrypt.Net.BCrypt.Verify(currentPassword, user.PasswordHash))
+            return new AuthResult { Success = false, Error = "Current password is incorrect" };
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+
+        return new AuthResult { Success = true, Message = "Password changed successfully" };
+    }
+
+    public async Task<AuthResult> ForgotPasswordAsync(string email)
+    {
+        // This is a stub implementation
+        // In production, you would:
+        // 1. Check if user exists
+        // 2. Generate a password reset token
+        // 3. Store it with expiration time
+        // 4. Send email with reset link
+        
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email.ToLowerInvariant());
+        
+        if (user == null)
+        {
+            // Don't reveal if email exists for security
+            return new AuthResult { Success = true, Message = "If email exists, reset link has been sent" };
+        }
+
+        // TODO: Generate token, store in database, send via email
+        return new AuthResult { Success = true, Message = "If email exists, reset link has been sent" };
+    }
+
     public string GenerateAccessToken(User user)
     {
         var key = new SymmetricSecurityKey(

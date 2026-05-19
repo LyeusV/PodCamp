@@ -1,8 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
 import { PodcastCard } from '@/components/podcast/PodcastCard';
 import { useLocale } from '@/hooks/useLocale';
 import { podcastService, categoryService } from '@/services/podcastService';
@@ -35,8 +33,7 @@ export default function Home() {
   if (!mounted) return null;
 
   return (
-    <>
-      <Header />
+      <>
       <main className={styles.main}>
         {/* Hero Section */}
         <section className={styles.hero}>
@@ -119,7 +116,6 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <Footer />
-    </>
+      </>
   );
 }

@@ -79,6 +79,10 @@ export default function LoginPage() {
             required
           />
 
+          <Link href="/forgot-password" className={styles.forgotLink}>
+            {t('auth.login.forgotPassword')}
+          </Link>
+
           <Button
             type="submit"
             variant="gradient"

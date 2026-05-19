@@ -22,6 +22,8 @@ export default function RegisterPage() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordMismatch, setPasswordMismatch] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -32,6 +34,12 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     clearError();
+
+    if (password !== confirmPassword) {
+      setPasswordMismatch(true);
+      return;
+    }
+
     const success = await register(firstName, lastName, username, email, password);
     if (success) {
       router.push(routes.home);
@@ -104,9 +112,25 @@ export default function RegisterPage() {
             label={t('auth.register.password')}
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setPasswordMismatch(false);
+            }}
             placeholder="••••••••"
             hint={password.length > 0 && password.length < 6 ? 'Min. 6 karakter' : undefined}
+            required
+          />
+
+          <Input
+            label={t('auth.register.confirmPassword')}
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              setPasswordMismatch(false);
+            }}
+            placeholder="••••••••"
+            error={passwordMismatch ? t('auth.register.passwordMismatch') : undefined}
             required
           />
 

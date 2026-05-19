@@ -60,7 +60,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
       setCurrentTime(ws.getCurrentTime());
     });
 
-    ws.on('seek', () => {
+    ws.on('seeking', () => {
       setCurrentTime(ws.getCurrentTime());
     });
 

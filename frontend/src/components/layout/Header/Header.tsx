@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useLocale } from '@/hooks/useLocale';
 import { useAuthStore } from '@/store/authStore';
 import { routes } from '@/constants/routes';
-import { MobileNav } from '../MobileNav';
+import { HomeIcon, SearchIcon, UploadIcon, SunIcon, MoonIcon, UserIcon, SettingsIcon, LogOutIcon, MenuIcon, ShieldIcon, MicrophoneIcon } from '@/components/ui/Icons/icons';
 import styles from './Header.module.css';
 
 export function Header() {
@@ -22,9 +22,9 @@ export function Header() {
   }, [loadUser]);
 
   const navItems = [
-    { href: routes.home, label: t('nav.home'), icon: '🏠' },
-    { href: routes.explore, label: t('nav.explore'), icon: '🔍' },
-    ...(isAuthenticated ? [{ href: routes.upload, label: t('nav.upload'), icon: '📤' }] : []),
+    { href: routes.home, label: t('nav.home'), icon: <HomeIcon /> },
+    { href: routes.explore, label: t('nav.explore'), icon: <SearchIcon /> },
+    ...(isAuthenticated ? [{ href: routes.upload, label: t('nav.upload'), icon: <UploadIcon /> }] : []),
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -35,8 +35,6 @@ export function Header() {
   };
 
   return (
-    <>
-      <header className={styles.header}>
         <div className={styles.inner}>
           {/* Logo */}
           <Link href={routes.home} className={styles.logo}>
@@ -68,7 +66,7 @@ export function Header() {
                 aria-label="Toggle theme"
                 title={theme === 'dark' ? t('settings.light') : t('settings.dark')}
               >
-                {theme === 'dark' ? '☀️' : '🌙'}
+                    {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
               </button>
             )}
 
@@ -88,8 +86,8 @@ export function Header() {
               <>
                 {user.role === 'Admin' && (
                   <Link href="/admin">
-                    <button className={styles.iconBtn} title="Admin Panel">
-                      🛡️
+                    <button className={styles.iconBtn} title="Admin Panel" aria-label="Admin Panel">
+                      <ShieldIcon />
                     </button>
                   </Link>
                 )}
@@ -97,33 +95,25 @@ export function Header() {
                   {user.firstName.charAt(0).toUpperCase()}
                 </Link>
                 <Link href="/settings">
-                  <button className={styles.iconBtn} title={t('nav.settings') || 'Settings'}>
-                    ⚙️
+                  <button className={styles.iconBtn} title={t('nav.settings') || 'Settings'} aria-label="Settings">
+                    <SettingsIcon />
                   </button>
                 </Link>
-                <button className={styles.iconBtn} onClick={handleLogout} title={t('nav.logout')}>
-                  🚪
+                <button className={styles.iconBtn} onClick={handleLogout} title={t('nav.logout')} aria-label="Log Out">
+                  <LogOutIcon />
                 </button>
               </>
             ) : (
               <>
                 <Link href={routes.login}>
-                  <button className={styles.iconBtn} title={t('nav.login')}>
-                    👤
+                  <button className={styles.iconBtn} title={t('nav.login')} aria-label="Log In">
+                    <UserIcon />
                   </button>
                 </Link>
               </>
             )}
-
-            {/* Mobile menu */}
-            <button className={`${styles.iconBtn} ${styles.mobileMenuBtn}`}>
-              ☰
-            </button>
           </div>
         </div>
-      </header>
 
-      <MobileNav />
-    </>
   );
 }

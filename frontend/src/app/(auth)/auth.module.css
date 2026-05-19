@@ -108,6 +108,15 @@
   text-align: center;
 }
 
+.successMessage {
+  padding: var(--spacing-md);
+  background: var(--color-success-light);
+  color: var(--color-success);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
 .authFooter {
   text-align: center;
   margin-top: var(--spacing-lg);
@@ -153,6 +162,20 @@
 .themeToggle:hover {
   background: var(--color-surface-hover);
   transform: scale(1.1);
+}
+
+.forgotLink {
+  text-align: right;
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: var(--font-weight-semibold);
+  transition: color var(--transition-fast);
+}
+
+.forgotLink:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
 }
 
 @media (max-width: 480px) {

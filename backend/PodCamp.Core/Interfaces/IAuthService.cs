@@ -7,6 +7,8 @@ public interface IAuthService
     Task<AuthResult> RegisterAsync(RegisterRequest request);
     Task<AuthResult> LoginAsync(LoginRequest request);
     Task<AuthResult> RefreshTokenAsync(string refreshToken);
+    Task<AuthResult> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
+    Task<AuthResult> ForgotPasswordAsync(string email);
     string GenerateAccessToken(User user);
     string GenerateRefreshToken();
 }
@@ -32,6 +34,7 @@ public class AuthResult
     public string? AccessToken { get; set; }
     public string? RefreshToken { get; set; }
     public string? Error { get; set; }
+    public string? Message { get; set; }
     public UserDto? User { get; set; }
 }
 

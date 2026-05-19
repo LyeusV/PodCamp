@@ -27,6 +27,16 @@ export default function SettingsPage() {
     bio: '',
   });
 
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+
   useEffect(() => {
     loadUser();
   }, [loadUser]);
@@ -75,6 +85,45 @@ export default function SettingsPage() {
     const newLang = e.target.value as 'tr' | 'en';
     setLocale(newLang);
     api.put('/user/me', { language: newLang }).catch(() => {});
+  };
+
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPasswordData({ ...passwordData, [e.target.name]: e.target.value });
+    setPasswordSuccess(false);
+    setPasswordError('');
+  };
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordLoading(true);
+    setPasswordSuccess(false);
+    setPasswordError('');
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setPasswordError(t('settings.passwordsDoNotMatch'));
+      setPasswordLoading(false);
+      return;
+    }
+
+    if (passwordData.newPassword.length < 6) {
+      setPasswordError('Min. 6 karakter');
+      setPasswordLoading(false);
+      return;
+    }
+
+    try {
+      await api.put('/auth/change-password', {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword,
+      });
+      setPasswordSuccess(true);
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setTimeout(() => setPasswordSuccess(false), 3000);
+    } catch (err: any) {
+      setPasswordError(err.response?.data?.error || t('settings.changePasswordError'));
+    } finally {
+      setPasswordLoading(false);
+    }
   };
 
   if (!mounted || !user) return null;
@@ -176,7 +225,63 @@ export default function SettingsPage() {
                 loading={loading}
                 style={{ marginTop: 'var(--spacing-md)' }}
               >
-                💾 {t('common.save')}
+                {t('common.save')}
+              </Button>
+            </form>
+
+            {/* Password Change Section */}
+            <div className={styles.divider} />
+
+            <form className={styles.form} onSubmit={handlePasswordSubmit}>
+              <div className={styles.sectionTitle}>{t('settings.changePassword')}</div>
+
+              {passwordSuccess && (
+                <div className={styles.successMsg}>
+                  ✅ {t('settings.changePasswordSuccess')}
+                </div>
+              )}
+
+              {passwordError && (
+                <div className={styles.errorMsg}>
+                  {passwordError}
+                </div>
+              )}
+
+              <Input
+                label={t('settings.currentPassword')}
+                name="currentPassword"
+                type="password"
+                value={passwordData.currentPassword}
+                onChange={handlePasswordChange}
+                required
+              />
+
+              <Input
+                label={t('settings.newPassword')}
+                name="newPassword"
+                type="password"
+                value={passwordData.newPassword}
+                onChange={handlePasswordChange}
+                required
+              />
+
+              <Input
+                label={t('settings.confirmNewPassword')}
+                name="confirmPassword"
+                type="password"
+                value={passwordData.confirmPassword}
+                onChange={handlePasswordChange}
+                required
+              />
+
+              <Button
+                type="submit"
+                variant="gradient"
+                size="lg"
+                loading={passwordLoading}
+                style={{ marginTop: 'var(--spacing-md)' }}
+              >
+                {t('common.save')}
               </Button>
             </form>
           </div>
