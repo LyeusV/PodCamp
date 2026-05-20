@@ -196,7 +196,7 @@
 /* Mobile */
 @media (max-width: 768px) {
   .playerWrapper {
-    bottom: 56px; /* above mobile nav */
+    bottom: 0; /* snapped to bottom */
   }
 
   .playerInner {
@@ -223,3 +223,165 @@
     gap: var(--spacing-sm);
   }
 }
+
+/* === Expanded State & Animations === */
+.playerWrapper {
+  cursor: pointer;
+  height: var(--player-height);
+  transition: transform var(--transition-normal), height var(--transition-slow) cubic-bezier(0.4, 0, 0.2, 1), background-color var(--transition-normal);
+}
+
+@media (max-width: 768px) {
+  .playerWrapper {
+    height: var(--player-height-mobile);
+  }
+}
+
+.playerWrapper.expanded {
+  cursor: default;
+  height: 100vh;
+  height: 100dvh;
+  top: 0;
+  bottom: 0 !important; /* Override mobile bottom offset */
+  background: var(--color-surface);
+  border-top: none;
+  z-index: calc(var(--z-modal) + 10);
+  backdrop-filter: none;
+}
+
+.playerWrapper.expanded .playerInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+  gap: var(--spacing-lg);
+}
+
+.playerWrapper.expanded .cover {
+  width: 300px;
+  height: 300px;
+  max-width: 70vw;
+  max-height: 70vw;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  margin-bottom: var(--spacing-md);
+  transition: all var(--transition-normal);
+}
+
+@media (max-height: 700px) {
+  .playerWrapper.expanded .cover {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+.playerWrapper.expanded .trackInfo {
+  flex: none;
+  text-align: center;
+  width: 100%;
+  margin-bottom: var(--spacing-sm);
+}
+
+.playerWrapper.expanded .trackTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.playerWrapper.expanded .trackArtist {
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-2xs);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.playerWrapper.expanded .controls {
+  width: 100%;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  margin: var(--spacing-md) 0;
+  flex-shrink: 0;
+}
+
+.playerWrapper.expanded .playBtn {
+  width: 64px;
+  height: 64px;
+  font-size: 24px;
+}
+
+.playerWrapper.expanded .skipBtn {
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+}
+
+.playerWrapper.expanded .progressSection {
+  display: flex !important; /* Force visible on mobile */
+  width: 100%;
+  flex: none;
+  margin: var(--spacing-sm) 0;
+  align-items: center;
+}
+
+.playerWrapper.expanded .volumeSection {
+  display: flex !important; /* Force visible on mobile */
+  width: 100%;
+  max-width: 280px;
+  margin: var(--spacing-sm) auto 0;
+  justify-content: center;
+  flex: none;
+}
+
+.playerWrapper.expanded .volumeSlider {
+  flex: 1;
+}
+
+/* Minimize & Close placement when expanded */
+.minimizeBtn {
+  position: absolute;
+  top: var(--spacing-lg);
+  left: var(--spacing-lg);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-hover);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  z-index: 10;
+}
+
+.minimizeBtn:hover {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+  transform: translateY(2px);
+}
+
+.playerWrapper.expanded .closeBtn {
+  position: absolute;
+  top: var(--spacing-lg);
+  right: var(--spacing-lg);
+  width: 40px;
+  height: 40px;
+  background: var(--color-surface-hover);
+  border-radius: var(--radius-full);
+  z-index: 10;
+}
+
+.playerWrapper.expanded .closeBtn:hover {
+  background: var(--color-border);
+}
+

@@ -48,6 +48,9 @@
 
 /* Navigation */
 .nav {
+  position: absolute;
+  right: 50%;
+  transform: translateX(50%);
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
@@ -128,6 +131,46 @@
 }
 
 @media (max-width: 768px) {
-  .nav { display: none; }
-  .mobileMenuBtn { display: flex; }
+  .nav {
+    display: flex;
+    gap: var(--spacing-3xs);
+  }
+
+  .navLink {
+    padding: var(--spacing-xs) var(--spacing-xs);
+    gap: 4px;
+  }
+
+  .navLink span:last-child {
+    font-size: 11px;
+  }
+
+  .mobileMenuBtn {
+    display: none;
+  }
+
+  .actions {
+    gap: var(--spacing-2xs);
+  }
+
+  .inner {
+    padding: 0 var(--spacing-sm);
+  }
+
+  .logo span {
+    font-size: var(--font-size-md);
+  }
+}
+
+@media (max-width: 480px) {
+  .navLink span:last-child {
+    display: none;
+    /* Hide nav link text on small screens, keep icons only */
+  }
+
+  .nav {
+    gap: 12px;
+    left: 42%;
+    transform: translateX(50%);
+  }
 }

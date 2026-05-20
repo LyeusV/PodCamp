@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import WaveSurfer from 'wavesurfer.js';
-import { MicrophoneIcon, PlayIcon, PauseIcon, SkipBackIcon, SkipForwardIcon, VolumeMuteIcon, VolumeLowIcon, VolumeHighIcon, CloseIcon, LoaderIcon } from '@/components/ui/Icons/icons';
+import { MicrophoneIcon, PlayIcon, PauseIcon, SkipBackIcon, SkipForwardIcon, VolumeMuteIcon, VolumeLowIcon, VolumeHighIcon, CloseIcon, LoaderIcon, ChevronDownIcon } from '@/components/ui/Icons/icons';
 import styles from './AudioPlayer.module.css';
 
 interface AudioPlayerProps {
@@ -31,6 +31,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
   const [volume, setVolume] = useState(0.8);
   const [isMuted, setIsMuted] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   // Initialize wavesurfer
   useEffect(() => {
@@ -82,7 +83,25 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
     };
   }, [src]);
 
-  const togglePlay = useCallback(() => {
+  // Handle wavesurfer resize when player expands/collapses
+  useEffect(() => {
+    if (wavesurferRef.current && isReady) {
+      // Small timeout to allow the transition/layout change to complete
+      const timer = setTimeout(() => {
+        if (wavesurferRef.current) {
+          try {
+            wavesurferRef.current.zoom(1); // triggers internal recalculation/render
+          } catch (e) {
+            console.warn('Wavesurfer zoom skipped:', e);
+          }
+        }
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [isExpanded, isReady]);
+
+  const togglePlay = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
     const ws = wavesurferRef.current;
     if (!ws) return;
 
@@ -91,6 +110,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
   }, [isPlaying]);
 
   const handleVolumeClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
     const bar = volumeRef.current;
     const ws = wavesurferRef.current;
     if (!bar || !ws) return;
@@ -102,7 +122,8 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
     setIsMuted(newVolume === 0);
   }, []);
 
-  const toggleMute = useCallback(() => {
+  const toggleMute = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
     const ws = wavesurferRef.current;
     if (!ws) return;
 
@@ -115,19 +136,57 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
     }
   }, [isMuted, volume]);
 
-  const skipBack = useCallback(() => {
+  const skipBack = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
     const ws = wavesurferRef.current;
     if (ws) ws.skip(-15);
   }, []);
 
-  const skipForward = useCallback(() => {
+  const skipForward = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
     const ws = wavesurferRef.current;
     if (ws) ws.skip(15);
   }, []);
 
+  const handleWrapperClick = useCallback((e: React.MouseEvent) => {
+    // Only expand if it's currently minimized
+    if (!isExpanded) {
+      // Avoid expanding if we clicked a button, waveform, or volume slider
+      const target = e.target as HTMLElement;
+      if (
+        target.closest('button') ||
+        target.closest(`.${styles.waveformContainer}`) ||
+        target.closest(`.${styles.volumeSlider}`)
+      ) {
+        return;
+      }
+      setIsExpanded(true);
+    }
+  }, [isExpanded]);
+
+  const minimize = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsExpanded(false);
+  }, []);
+
+  const handleClose = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onClose) onClose();
+  }, [onClose]);
+
   return (
-    <div className={styles.playerWrapper}>
+    <div 
+      className={`${styles.playerWrapper} ${isExpanded ? styles.expanded : ''}`}
+      onClick={handleWrapperClick}
+    >
       <div className={styles.playerInner}>
+        {/* Minimize Button (Only when expanded) */}
+        {isExpanded && (
+          <button className={styles.minimizeBtn} onClick={minimize} title="Minimize">
+            <ChevronDownIcon />
+          </button>
+        )}
+
         {/* Cover */}
         <div className={styles.cover}>
           {coverUrl ? <img src={coverUrl} alt={title} /> : <MicrophoneIcon />}
@@ -140,7 +199,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
         </div>
 
         {/* Controls */}
-        <div className={styles.controls}>
+        <div className={styles.controls} onClick={(e) => e.stopPropagation()}>
           <button className={styles.skipBtn} onClick={skipBack} title="-15s"><SkipBackIcon /></button>
           <button className={styles.playBtn} onClick={togglePlay} disabled={!isReady}>
             {!isReady ? <LoaderIcon /> : isPlaying ? <PauseIcon /> : <PlayIcon />}
@@ -149,14 +208,14 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
         </div>
 
         {/* Waveform Progress */}
-        <div className={styles.progressSection}>
+        <div className={styles.progressSection} onClick={(e) => e.stopPropagation()}>
           <span className={styles.time}>{formatTime(currentTime)}</span>
           <div className={styles.waveformContainer} ref={containerRef} style={{ flex: 1, margin: '0 10px', height: '36px' }} />
           <span className={styles.time}>{formatTime(duration)}</span>
         </div>
 
         {/* Volume */}
-        <div className={styles.volumeSection}>
+        <div className={styles.volumeSection} onClick={(e) => e.stopPropagation()}>
           <button className={styles.volumeBtn} onClick={toggleMute}>
             {isMuted || volume === 0 ? <VolumeMuteIcon /> : volume < 0.5 ? <VolumeLowIcon /> : <VolumeHighIcon />}
           </button>
@@ -167,7 +226,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
 
         {/* Close */}
         {onClose && (
-          <button className={styles.closeBtn} onClick={onClose} title="Close"><CloseIcon /></button>
+          <button className={styles.closeBtn} onClick={handleClose} title="Close"><CloseIcon /></button>
         )}
       </div>
     </div>

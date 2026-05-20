@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { AudioPlayer } from '@/components/podcast/AudioPlayer';
 import { Button } from '@/components/ui/Button';
 import { useLocale } from '@/hooks/useLocale';
 import { useAuthStore } from '@/store/authStore';
@@ -354,16 +353,6 @@ export default function PodcastDetailPage() {
           </div>
         </div>
       </main>
-
-      {isVisible && currentTrack && (
-        <AudioPlayer
-          src={currentTrack.audioUrl}
-          title={currentTrack.title}
-          artist={currentTrack.artist}
-          coverUrl={currentTrack.coverUrl}
-          onClose={close}
-        />
-      )}
     </>
   );
 }

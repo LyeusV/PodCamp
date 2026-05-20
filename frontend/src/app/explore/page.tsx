@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { AudioPlayer } from '@/components/podcast/AudioPlayer';
 import { PodcastCard } from '@/components/podcast/PodcastCard';
 import { Button } from '@/components/ui/Button';
 import { useLocale } from '@/hooks/useLocale';
@@ -177,17 +176,6 @@ export default function ExplorePage() {
           </div>
         </div>
       </main>
-
-      {/* Global Audio Player */}
-      {isVisible && currentTrack && (
-        <AudioPlayer
-          src={currentTrack.audioUrl}
-          title={currentTrack.title}
-          artist={currentTrack.artist}
-          coverUrl={currentTrack.coverUrl}
-          onClose={close}
-        />
-      )}
     </>
   );
 }
