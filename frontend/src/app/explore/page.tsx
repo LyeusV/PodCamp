@@ -141,8 +141,8 @@ export default function ExplorePage() {
                     onClick={() => setSortBy(sort)}
                   >
                     {sort === 'latest' ? <><SparklesIcon /> {t('home.latest')}</> :
-                     sort === 'popular' ? <><FlameIcon /> {t('home.trending')}</> :
-                     <><EyeIcon /> {t('podcast.views')}</>}
+                      sort === 'popular' ? <><FlameIcon /> {t('home.trending')}</> :
+                        <><EyeIcon /> {t('podcast.views')}</>}
                   </button>
                 ))}
               </div>
@@ -177,7 +177,6 @@ export default function ExplorePage() {
           </div>
         </div>
       </main>
-      <Footer />
 
       {/* Global Audio Player */}
       {isVisible && currentTrack && (

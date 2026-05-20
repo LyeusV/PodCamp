@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import WaveSurfer from 'wavesurfer.js';
-import { MicrophoneIcon } from '@/components/ui/Icons/icons';
+import { MicrophoneIcon, PlayIcon, PauseIcon, SkipBackIcon, SkipForwardIcon, VolumeMuteIcon, VolumeLowIcon, VolumeHighIcon, CloseIcon, LoaderIcon } from '@/components/ui/Icons/icons';
 import styles from './AudioPlayer.module.css';
 
 interface AudioPlayerProps {
@@ -35,11 +35,12 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
   // Initialize wavesurfer
   useEffect(() => {
     if (!containerRef.current) return;
+    let isDestroyed = false;
 
     const ws = WaveSurfer.create({
       container: containerRef.current,
       waveColor: 'rgba(255, 255, 255, 0.2)',
-      progressColor: '#ff2a5f', // gradient-primary roughly
+      progressColor: '#ff2a5f',
       cursorColor: '#ff2a5f',
       barWidth: 2,
       barGap: 2,
@@ -51,6 +52,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
     wavesurferRef.current = ws;
 
     ws.on('ready', () => {
+      if (isDestroyed) return;
       setIsReady(true);
       setDuration(ws.getDuration());
       ws.setVolume(volume);
@@ -58,19 +60,25 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
     });
 
     ws.on('audioprocess', () => {
+      if (isDestroyed) return;
       setCurrentTime(ws.getCurrentTime());
     });
 
     ws.on('seeking', () => {
+      if (isDestroyed) return;
       setCurrentTime(ws.getCurrentTime());
     });
 
-    ws.on('play', () => setIsPlaying(true));
-    ws.on('pause', () => setIsPlaying(false));
-    ws.on('finish', () => setIsPlaying(false));
+    ws.on('play', () => { if (!isDestroyed) setIsPlaying(true); });
+    ws.on('pause', () => { if (!isDestroyed) setIsPlaying(false); });
+    ws.on('finish', () => { if (!isDestroyed) setIsPlaying(false); });
 
     return () => {
-      ws.destroy();
+      isDestroyed = true;
+      try {
+        ws.pause();
+        ws.destroy();
+      } catch (e) {}
     };
   }, [src]);
 
@@ -133,11 +141,11 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
 
         {/* Controls */}
         <div className={styles.controls}>
-          <button className={styles.skipBtn} onClick={skipBack} title="-15s">⏪</button>
+          <button className={styles.skipBtn} onClick={skipBack} title="-15s"><SkipBackIcon /></button>
           <button className={styles.playBtn} onClick={togglePlay} disabled={!isReady}>
-            {!isReady ? '⌛' : isPlaying ? '⏸' : '▶'}
+            {!isReady ? <LoaderIcon /> : isPlaying ? <PauseIcon /> : <PlayIcon />}
           </button>
-          <button className={styles.skipBtn} onClick={skipForward} title="+15s">⏩</button>
+          <button className={styles.skipBtn} onClick={skipForward} title="+15s"><SkipForwardIcon /></button>
         </div>
 
         {/* Waveform Progress */}
@@ -150,7 +158,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
         {/* Volume */}
         <div className={styles.volumeSection}>
           <button className={styles.volumeBtn} onClick={toggleMute}>
-            {isMuted || volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}
+            {isMuted || volume === 0 ? <VolumeMuteIcon /> : volume < 0.5 ? <VolumeLowIcon /> : <VolumeHighIcon />}
           </button>
           <div className={styles.volumeSlider} ref={volumeRef} onClick={handleVolumeClick}>
             <div className={styles.volumeFill} style={{ width: `${(isMuted ? 0 : volume) * 100}%` }} />
@@ -159,7 +167,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
 
         {/* Close */}
         {onClose && (
-          <button className={styles.closeBtn} onClick={onClose} title="Close">✕</button>
+          <button className={styles.closeBtn} onClick={onClose} title="Close"><CloseIcon /></button>
         )}
       </div>
     </div>

@@ -4,8 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
-import { AudioPlayer } from '@/components/podcast/AudioPlayer';
+
 import { PodcastCard } from '@/components/podcast/PodcastCard';
 import { Button } from '@/components/ui/Button';
 import { useLocale } from '@/hooks/useLocale';
@@ -178,17 +177,6 @@ export default function ProfilePage() {
           )}
         </div>
       </main>
-      <Footer />
-
-      {isVisible && currentTrack && (
-        <AudioPlayer
-          src={currentTrack.audioUrl}
-          title={currentTrack.title}
-          artist={currentTrack.artist}
-          coverUrl={currentTrack.coverUrl}
-          onClose={close}
-        />
-      )}
     </>
   );
 }

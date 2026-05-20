@@ -141,7 +141,6 @@ export default function PodcastDetailPage() {
   if (!mounted || loading) {
     return (
       <>
-        <Header />
         <main className={styles.page}>
           <div className={styles.loading}><div className={styles.spinner} /></div>
         </main>
@@ -355,7 +354,6 @@ export default function PodcastDetailPage() {
           </div>
         </div>
       </main>
-      <Footer />
 
       {isVisible && currentTrack && (
         <AudioPlayer

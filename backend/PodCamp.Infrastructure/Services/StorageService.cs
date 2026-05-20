@@ -73,5 +73,22 @@ public class StorageService : IStorageService
         {
             await _minioClient.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucket));
         }
+
+        try
+        {
+            string policy = $@"{{
+                ""Version"": ""2012-10-17"",
+                ""Statement"": [
+                    {{
+                        ""Action"": [""s3:GetObject""],
+                        ""Effect"": ""Allow"",
+                        ""Principal"": {{""AWS"": [""*""]}},
+                        ""Resource"": [""arn:aws:s3:::{bucket}/*""]
+                    }}
+                ]
+            }}";
+            await _minioClient.SetPolicyAsync(new SetPolicyArgs().WithBucket(bucket).WithPolicy(policy));
+        }
+        catch { }
     }
 }
