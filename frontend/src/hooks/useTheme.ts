@@ -1,24 +1,40 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { create } from 'zustand';
 import { config, Theme } from '@/constants/config';
 
+interface ThemeStore {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+}
+
+export const useThemeStore = create<ThemeStore>((set) => ({
+  theme: config.defaultTheme,
+  setTheme: (theme: Theme) => {
+    set({ theme });
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('podcamp-theme', theme);
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  },
+}));
+
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(config.defaultTheme);
+  const { theme, setTheme } = useThemeStore();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const stored = localStorage.getItem('podcamp-theme') as Theme | null;
-    const initial = stored && config.supportedThemes.includes(stored) ? stored : config.defaultTheme;
-    setThemeState(initial);
-    document.documentElement.setAttribute('data-theme', initial);
-  }, []);
-
-  const setTheme = useCallback((newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem('podcamp-theme', newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
+    const timer = setTimeout(() => {
+      setMounted(true);
+      const stored = localStorage.getItem('podcamp-theme') as Theme | null;
+      const initial = stored && config.supportedThemes.includes(stored) ? stored : config.defaultTheme;
+      if (useThemeStore.getState().theme !== initial) {
+        useThemeStore.setState({ theme: initial });
+      }
+      document.documentElement.setAttribute('data-theme', initial);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const toggleTheme = useCallback(() => {
