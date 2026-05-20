@@ -170,7 +170,28 @@
 
   .nav {
     gap: 12px;
-    left: 42%;
     transform: translateX(50%);
   }
+
+  .navContainer{
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 415px) {
+
+
+  .logoText {
+    display: none;
+    /* Hide logo text on very small screens, keep icon only */
+  }
+
+  .nav{
+    left: 16px;
+    transform: translateX(30%);
+  }
+
 }

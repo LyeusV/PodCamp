@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { useLocale } from '@/hooks/useLocale';
+import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/components/ui/Card';
 import { 
   HeartIcon, 
   UploadIcon, 
@@ -37,9 +39,9 @@ export default function Home() {
         {/* Hero Section */}
         <section className={styles.hero}>
           <div className={styles.heroContent}>
-            <div className={styles.heroBadge}>
-              <SparklesIcon /> <span>{t('app.tagline')}</span>
-            </div>
+            <Badge variant="primary" className={styles.heroBadge}>
+              <SparklesIcon /> {t('app.tagline')}
+            </Badge>
             <h1 className={styles.heroTitle}>
               {t('home.welcome')} <span className={styles.gradientText}>🎙</span>
             </h1>
@@ -61,12 +63,12 @@ export default function Home() {
         {/* About Section */}
         <section className={styles.aboutSection}>
           <div className={styles.container}>
-            <div className={styles.aboutGlassCard}>
+            <Card variant="glass" className={styles.aboutGlassCard}>
               <div className={styles.aboutHeader}>
                 <h2 className={styles.sectionTitle}>{t('home.aboutTitle')}</h2>
               </div>
               <p className={styles.aboutText}>{t('home.aboutDesc')}</p>
-            </div>
+            </Card>
           </div>
         </section>
 
@@ -78,23 +80,23 @@ export default function Home() {
               <h2 className={styles.sectionTitle}>{t('home.featuresTitle')}</h2>
             </div>
             <div className={styles.featuresGrid}>
-              <div className={styles.featureCard}>
+              <Card hoverable className={styles.featureCard}>
                 <div className={`${styles.featureIcon} ${styles.socialIcon}`}><HeartIcon /></div>
                 <h3 className={styles.featureTitle}>{t('home.feature1Title')}</h3>
                 <p className={styles.featureDesc}>{t('home.feature1Desc')}</p>
-              </div>
+              </Card>
 
-              <div className={styles.featureCard}>
+              <Card hoverable className={styles.featureCard}>
                 <div className={`${styles.featureIcon} ${styles.uploadIcon}`}><UploadIcon /></div>
                 <h3 className={styles.featureTitle}>{t('home.feature2Title')}</h3>
                 <p className={styles.featureDesc}>{t('home.feature2Desc')}</p>
-              </div>
+              </Card>
 
-              <div className={styles.featureCard}>
+              <Card hoverable className={styles.featureCard}>
                 <div className={`${styles.featureIcon} ${styles.playerIcon}`}><MusicNoteIcon /></div>
                 <h3 className={styles.featureTitle}>{t('home.feature3Title')}</h3>
                 <p className={styles.featureDesc}>{t('home.feature3Desc')}</p>
-              </div>
+              </Card>
             </div>
           </div>
         </section>
@@ -108,14 +110,14 @@ export default function Home() {
             </div>
             <div className={styles.techGrid}>
               {techStack.map((tech, idx) => (
-                <div key={idx} className={styles.techCard}>
+                <Card key={idx} hoverable className={styles.techCard}>
                   <div className={styles.techCheck}><CheckCircleIcon /></div>
                   <div className={styles.techInfo}>
                     <span className={styles.techType}>{tech.type}</span>
                     <h3 className={styles.techName}>{tech.name}</h3>
                     <p className={styles.techDesc}>{tech.desc}</p>
                   </div>
-                </div>
+                </Card>
               ))}
             </div>
           </div>
@@ -131,14 +133,14 @@ export default function Home() {
             </div>
             <div className={styles.teamGrid}>
               {teamMembers.map((member, idx) => (
-                <div key={idx} className={styles.teamCard}>
+                <Card key={idx} hoverable className={styles.teamCard}>
                   <div className={styles.avatarCircle}>
                     {member.avatar}
                   </div>
                   <h3 className={styles.memberName}>{member.name}</h3>
                   <span className={styles.memberRole}>{member.role}</span>
                   <p className={styles.memberBio}>{member.bio}</p>
-                </div>
+                </Card>
               ))}
             </div>
           </div>
@@ -147,14 +149,14 @@ export default function Home() {
         {/* Slogan & Final CTA Section */}
         <section className={styles.sloganSection}>
           <div className={styles.container}>
-            <div className={styles.sloganGlassCard}>
+            <Card variant="glass" className={styles.sloganGlassCard}>
               <h2 className={styles.sloganText}>{t('home.slogan')}</h2>
               <div className={styles.sloganCta}>
                 <a href="/explore" className={styles.ctaPrimary}>
                   {t('nav.explore')}
                 </a>
               </div>
-            </div>
+            </Card>
           </div>
         </section>
       </main>

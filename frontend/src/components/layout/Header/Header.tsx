@@ -22,7 +22,7 @@ export function Header() {
   }, [loadUser]);
 
   const navItems = [
-    { href: routes.home, label: t('nav.home'), icon: <HomeIcon /> },
+    // { href: routes.home, label: t('nav.home'), icon: <HomeIcon /> },
     { href: routes.explore, label: t('nav.explore'), icon: <SearchIcon /> },
     ...(isAuthenticated ? [{ href: routes.upload, label: t('nav.upload'), icon: <UploadIcon /> }] : []),
   ];
@@ -39,11 +39,12 @@ export function Header() {
       {/* Logo */}
       <Link href={routes.home} className={styles.logo}>
         <div className={styles.logoIcon}><MicrophoneIcon /></div>
-        <span>PodCamp</span>
+        <span className={styles.logoText}>PodCamp</span>
       </Link>
 
+    <div className={styles.navContainer}>
       {/* Desktop Navigation */}
-      <nav className={styles.nav}>
+      {/* <nav className={styles.nav}>
         {navItems.map((item) => (
           <Link
             key={item.href}
@@ -54,10 +55,20 @@ export function Header() {
             <span>{item.label}</span>
           </Link>
         ))}
-      </nav>
+      </nav> */}
 
       {/* Actions */}
       <div className={styles.actions}>
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`${styles.navLink} ${isActive(item.href) ? styles.active : ''}`}
+          >
+            <span>{item.icon}</span>
+            <span>{item.label}</span>
+          </Link>
+        ))}
         {/* Theme toggle */}
         {themeMounted && (
           <button
@@ -114,6 +125,7 @@ export function Header() {
             </Link>
           </>
         )}
+      </div>
       </div>
     </div>
 

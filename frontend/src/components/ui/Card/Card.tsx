@@ -5,23 +5,25 @@ import styles from './Card.module.css';
 
 type CardVariant = 'default' | 'elevated' | 'glass' | 'compact';
 
-interface CardProps {
+export interface CardProps<T extends React.ElementType = 'div'> {
+  as?: T;
   variant?: CardVariant;
   hoverable?: boolean;
   clickable?: boolean;
-  onClick?: () => void;
   className?: string;
   children: React.ReactNode;
 }
 
-export function Card({
+export function Card<T extends React.ElementType = 'div'>({
+  as,
   variant = 'default',
   hoverable = false,
   clickable = false,
-  onClick,
   className = '',
   children,
-}: CardProps) {
+  ...props
+}: CardProps<T> & Omit<React.ComponentPropsWithoutRef<T>, keyof CardProps<T>>) {
+  const Component = as || 'div';
   const classNames = [
     styles.card,
     variant !== 'default' ? styles[variant] : '',
@@ -31,9 +33,9 @@ export function Card({
   ].filter(Boolean).join(' ');
 
   return (
-    <div className={classNames} onClick={onClick}>
+    <Component className={classNames} {...props}>
       {children}
-    </div>
+    </Component>
   );
 }
 

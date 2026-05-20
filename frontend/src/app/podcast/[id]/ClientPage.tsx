@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Modal } from '@/components/ui/Modal';
 import { useLocale } from '@/hooks/useLocale';
 import { useAuthStore } from '@/store/authStore';
 import { usePlayerStore } from '@/store/playerStore';
@@ -49,6 +51,11 @@ export default function PodcastDetailPage() {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [isBookmarked, setIsBookmarked] = useState(false);
+
+  // Share state
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
 
   const podcastId = params.id as string;
 
@@ -102,6 +109,18 @@ export default function PodcastDetailPage() {
       const result = await podcastService.toggleBookmark(podcastId);
       setIsBookmarked(result.isBookmarked);
     } catch { }
+  };
+
+  const handleShare = () => {
+    setShareUrl(window.location.href);
+    setIsShareOpen(true);
+    setCopied(false);
+  };
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(shareUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleComment = async (e: React.FormEvent) => {
@@ -163,7 +182,9 @@ export default function PodcastDetailPage() {
 
             <div className={styles.details}>
               {podcast.category && (
-                <span className={styles.categoryBadge}>{podcast.category.name}</span>
+                <Badge variant="primary" size="lg" className={styles.categoryBadge}>
+                  {podcast.category.name}
+                </Badge>
               )}
               <h1 className={styles.podcastTitle}>{podcast.title}</h1>
 
@@ -216,7 +237,7 @@ export default function PodcastDetailPage() {
                 >
                   {isBookmarked ? '🔖' : '📑'} Kaydet
                 </button>
-                <button className={styles.actionBtn}>
+                <button className={styles.actionBtn} onClick={handleShare}>
                   🔗 {t('podcast.share')}
                 </button>
                 {(user?.username === podcast.user.username || user?.role === 'Admin') && (
@@ -353,6 +374,36 @@ export default function PodcastDetailPage() {
           </div>
         </div>
       </main>
+
+      {/* Share Modal */}
+      <Modal
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        title={t('podcast.share') || 'Paylaş'}
+        size="md"
+        footer={
+          <Button variant="secondary" onClick={() => setIsShareOpen(false)}>
+            {t('common.close') || 'Kapat'}
+          </Button>
+        }
+      >
+        <div className={styles.shareModalContent}>
+          <p className={styles.shareLabel}>Bu podcastin bağlantısını kopyalayarak arkadaşlarınızla paylaşabilirsiniz:</p>
+          <div className={styles.shareInputRow}>
+            <input
+              type="text"
+              readOnly
+              value={shareUrl}
+              className={styles.shareInput}
+              onClick={(e) => (e.target as HTMLInputElement).select()}
+            />
+            <Button variant="primary" onClick={handleCopyLink}>
+              {copied ? 'Kopyalandı!' : 'Kopyala'}
+            </Button>
+          </div>
+          {copied && <span className={styles.copySuccess}>✓ Bağlantı panoya kopyalandı!</span>}
+        </div>
+      </Modal>
     </>
   );
 }

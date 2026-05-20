@@ -33,25 +33,8 @@
 }
 
 .heroBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-2xs) var(--spacing-md);
-  background: var(--color-primary-light);
-  border: 1px solid rgba(var(--color-primary-rgb), 0.25);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-primary);
   margin-bottom: var(--spacing-lg);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-wide);
   box-shadow: var(--shadow-xs);
-}
-
-.heroBadge svg {
-  width: 14px;
-  height: 14px;
 }
 
 .heroTitle {
@@ -188,23 +171,12 @@
 }
 
 .aboutGlassCard {
-  background: rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: var(--radius-xl);
   padding: var(--spacing-2xl);
-  box-shadow: var(--shadow-lg);
   text-align: center;
   max-width: 900px;
   margin: 0 auto;
   position: relative;
   overflow: hidden;
-}
-
-[data-theme="dark"] .aboutGlassCard {
-  background: rgba(20, 25, 37, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .aboutGlassCard::before {
@@ -237,21 +209,17 @@
 }
 
 .featureCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   padding: var(--spacing-xl);
-  transition: all var(--transition-normal);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  box-shadow: var(--shadow-sm);
   position: relative;
+  box-shadow: var(--shadow-sm);
 }
 
 .featureCard:hover {
   transform: translateY(-5px);
-  border-color: var(--color-primary);
+  border-color: var(--color-primary) !important;
   box-shadow: var(--shadow-xl);
 }
 
@@ -309,21 +277,11 @@
 }
 
 .techCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   padding: var(--spacing-lg);
   display: flex;
   gap: var(--spacing-md);
   align-items: flex-start;
-  transition: all var(--transition-fast);
   box-shadow: var(--shadow-xs);
-}
-
-.techCard:hover {
-  border-color: var(--color-border-hover);
-  background: var(--color-surface-hover);
-  transform: translateY(-2px);
 }
 
 .techCheck {
@@ -382,21 +340,17 @@
 }
 
 .teamCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   padding: var(--spacing-xl);
   text-align: center;
-  transition: all var(--transition-normal);
-  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
+  box-shadow: var(--shadow-sm);
 }
 
 .teamCard:hover {
   transform: translateY(-5px);
-  border-color: var(--color-primary);
+  border-color: var(--color-primary) !important;
   box-shadow: var(--shadow-lg);
 }
 
@@ -444,12 +398,8 @@
 }
 
 .sloganGlassCard {
-  background: var(--gradient-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
   padding: var(--spacing-3xl) var(--spacing-xl);
   text-align: center;
-  box-shadow: var(--shadow-lg);
   position: relative;
   overflow: hidden;
   max-width: 900px;
@@ -525,10 +475,5 @@
 @media (max-width: 480px) {
   .heroTitle {
     font-size: var(--font-size-2xl);
-  }
-  
-  .heroBadge {
-    font-size: var(--font-size-xs);
-    padding: var(--spacing-2xs) var(--spacing-sm);
   }
 }

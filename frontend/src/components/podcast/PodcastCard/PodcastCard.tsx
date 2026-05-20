@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Podcast } from '@/types';
 import { routes } from '@/constants/routes';
 import { usePlayerStore } from '@/store/playerStore';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 import { MicrophoneIcon, PlayIcon, HeartFillIcon, HeartIcon, EyeIcon, CommentIcon } from '@/components/ui/Icons/icons';
 import styles from './PodcastCard.module.css';
 
@@ -41,7 +43,12 @@ export function PodcastCard({ podcast, variant = 'vertical' }: PodcastCardProps)
   };
 
   return (
-    <Link href={routes.podcast(podcast.id)} className={`${styles.card} ${variant === 'horizontal' ? styles.horizontal : ''}`}>
+    <Card
+      as={Link}
+      href={routes.podcast(podcast.id)}
+      hoverable
+      className={`${styles.card} ${variant === 'horizontal' ? styles.horizontal : ''}`}
+    >
       <div className={styles.coverWrapper}>
         {podcast.coverImageUrl ? (
           <img src={podcast.coverImageUrl} alt={podcast.title} className={styles.coverImage} />
@@ -58,7 +65,9 @@ export function PodcastCard({ podcast, variant = 'vertical' }: PodcastCardProps)
         )}
 
         {podcast.category && (
-          <span className={styles.category}>{podcast.category.name}</span>
+          <Badge className={styles.category}>
+            {podcast.category.name}
+          </Badge>
         )}
       </div>
 
@@ -86,6 +95,6 @@ export function PodcastCard({ podcast, variant = 'vertical' }: PodcastCardProps)
           <span className={styles.metaItem}><CommentIcon /> {formatCount(podcast.commentCount)}</span>
         </div>
       </div>
-    </Link>
+    </Card>
   );
 }

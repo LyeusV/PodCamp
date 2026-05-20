@@ -45,15 +45,46 @@
 }
 
 .categoryBadge {
-  display: inline-flex;
-  padding: 4px 12px;
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
   margin-bottom: var(--spacing-md);
   width: fit-content;
+}
+
+/* Share Modal Content styling */
+.shareModalContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) 0;
+}
+
+.shareLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.shareInputRow {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.shareInput {
+  flex: 1;
+  height: 40px;
+  padding: 0 var(--spacing-md);
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  outline: none;
+  font-family: monospace;
+}
+
+.copySuccess {
+  font-size: var(--font-size-xs);
+  color: var(--color-success);
+  font-weight: var(--font-weight-medium);
+  margin-top: -4px;
 }
 
 .podcastTitle {
