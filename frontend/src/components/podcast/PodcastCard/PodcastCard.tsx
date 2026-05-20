@@ -68,7 +68,12 @@ export function PodcastCard({ podcast, variant = 'vertical' }: PodcastCardProps)
           <span className={styles.authorAvatar}>
             {podcast.user.firstName.charAt(0)}
           </span>
-          @{podcast.user.username}
+          <span className={styles.authorName}>
+            {podcast.user.firstName} {podcast.user.lastName}
+          </span>
+          <span className={styles.authorUsername}>
+            @{podcast.user.username}
+          </span>
         </div>
         <div className={styles.meta}>
           <span className={styles.metaItem}>

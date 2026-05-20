@@ -51,7 +51,8 @@ public class PodcastService : IPodcastService
                 (p.Description != null && p.Description.ToLower().Contains(searchLower)) ||
                 p.User.Username.ToLower().Contains(searchLower) ||
                 p.User.FirstName.ToLower().Contains(searchLower) ||
-                p.User.LastName.ToLower().Contains(searchLower));
+                p.User.LastName.ToLower().Contains(searchLower) ||
+                (p.User.FirstName + " " + p.User.LastName).ToLower().Contains(searchLower));
         }
 
         // Sort
