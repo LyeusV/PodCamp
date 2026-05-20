@@ -99,5 +99,18 @@
   "common.confirm": "Onayla",
   "common.back": "Geri",
   "common.seeAll": "Tümünü Gör",
-  "common.empty": "Henüz içerik yok"
+  "common.empty": "Henüz içerik yok",
+  "home.aboutTitle": "PodCamp Nedir?",
+  "home.aboutDesc": "PodCamp, sesini duyurmak isteyen amatör ve profesyonel podcast yayıncılarını bir araya getiren modern bir sosyal podcast platformudur. Kendi içeriklerini yükleyebilir, beğendiğin yayıncıları takip edebilir ve zengin dinleyici topluluğunun bir parçası olabilirsin.",
+  "home.featuresTitle": "Öne Çıkan Özellikler",
+  "home.feature1Title": "Sosyal Deneyim",
+  "home.feature1Desc": "Yayıncıları takip et, podcastleri beğen ve anında yorum yaparak toplulukla etkileşime geç.",
+  "home.feature2Title": "Kolay Yönetim",
+  "home.feature2Desc": "Kapak görseli ve ses dosyasını yükle, kategorini seç ve podcast'ini saniyeler içinde yayına al.",
+  "home.feature3Title": "Gelişmiş Oynatıcı",
+  "home.feature3Desc": "Sitede gezinirken ses çalmaya kesintisiz devam eden entegre modern ses oynatıcı.",
+  "home.techTitle": "Teknoloji Yığını",
+  "home.teamTitle": "Geliştirici Ekibi",
+  "home.teamDesc": "PodCamp, modern web standartları ve güçlü bir backend mimarisi hedeflenerek geliştirilmiştir.",
+  "home.slogan": "Fikirlerini, hikayelerini ve sesini dünya ile paylaşmaya hazır mısın?"
 }

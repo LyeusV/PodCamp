@@ -99,5 +99,18 @@
   "common.confirm": "Confirm",
   "common.back": "Back",
   "common.seeAll": "See All",
-  "common.empty": "No content yet"
+  "common.empty": "No content yet",
+  "home.aboutTitle": "What is PodCamp?",
+  "home.aboutDesc": "PodCamp is a modern social podcast platform that brings together amateur and professional podcast broadcasters who want to make their voices heard. You can upload your own content, follow your favorite creators, and be part of a rich listening community.",
+  "home.featuresTitle": "Key Features",
+  "home.feature1Title": "Social Experience",
+  "home.feature1Desc": "Follow creators, like podcasts, and engage with the community by leaving instant comments.",
+  "home.feature2Title": "Easy Management",
+  "home.feature2Desc": "Upload your cover image and audio file, select your category, and publish your podcast in seconds.",
+  "home.feature3Title": "Advanced Player",
+  "home.feature3Desc": "Integrated modern audio player that continues playing seamlessly while you browse the site.",
+  "home.techTitle": "Technology Stack",
+  "home.teamTitle": "Developer Team",
+  "home.teamDesc": "PodCamp was developed aiming for modern web standards and a robust backend architecture.",
+  "home.slogan": "Are you ready to share your ideas, stories, and voice with the world?"
 }

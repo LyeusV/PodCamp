@@ -1,37 +1,35 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { PodcastCard } from '@/components/podcast/PodcastCard';
+import React from 'react';
 import { useLocale } from '@/hooks/useLocale';
-import { podcastService, categoryService } from '@/services/podcastService';
-import { Podcast, Category } from '@/types';
-import { MicrophoneIcon, FlameIcon, SparklesIcon, FolderIcon } from '@/components/ui/Icons/icons';
+import { 
+  HeartIcon, 
+  UploadIcon, 
+  MusicNoteIcon, 
+  CheckCircleIcon,
+  SparklesIcon
+} from '@/components/ui/Icons/icons';
 import styles from './page.module.css';
 
 export default function Home() {
   const { t, mounted } = useLocale();
-  const [trending, setTrending] = useState<Podcast[]>([]);
-  const [latest, setLatest] = useState<Podcast[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    Promise.all([
-      podcastService.getTrending(1, 4).catch(() => ({ items: [] })),
-      podcastService.getLatest(1, 4).catch(() => ({ items: [] })),
-      categoryService.getAll().catch(() => [])
-    ]).then(([trendRes, latestRes, cats]) => {
-      // @ts-ignore
-      setTrending(trendRes.items || []);
-      // @ts-ignore
-      setLatest(latestRes.items || []);
-      setCategories(cats || []);
-    }).finally(() => {
-      setLoading(false);
-    });
-  }, []);
 
   if (!mounted) return null;
+
+  const techStack = [
+    { name: 'Next.js 16', type: 'Frontend', desc: 'Modern App Router, React 19' },
+    { name: 'TypeScript', type: 'Language', desc: 'Tip güvenli, sağlam mimari' },
+    { name: '.NET 9', type: 'Backend', desc: 'ASP.NET Core Web API, EF Core' },
+    { name: 'PostgreSQL 16', type: 'Database', desc: 'İlişkisel veri yönetimi' },
+    { name: 'MinIO', type: 'Storage', desc: 'S3 uyumlu yüksek hızlı medya depolama' },
+    { name: 'Docker', type: 'DevOps', desc: 'Kapsayıcı tabanlı kolay dağıtım' }
+  ];
+
+  const teamMembers = [
+    { name: 'Ahmet Yılmaz', role: 'Full Stack Developer', avatar: 'AY', bio: 'Backend API tasarımı ve veri tabanı mimarisi.' },
+    { name: 'Elif Kaya', role: 'Frontend Developer', avatar: 'EK', bio: 'Kullanıcı deneyimi, arayüz bileşenleri ve durum yönetimi.' },
+    { name: 'Can Demir', role: 'UI/UX Designer', avatar: 'CD', bio: 'Modern tasarım sistemleri, görsel kimlik ve kullanıcı akışları.' }
+  ];
 
   return (
     <>
@@ -39,9 +37,11 @@ export default function Home() {
         {/* Hero Section */}
         <section className={styles.hero}>
           <div className={styles.heroContent}>
+            <div className={styles.heroBadge}>
+              <SparklesIcon /> <span>{t('app.tagline')}</span>
+            </div>
             <h1 className={styles.heroTitle}>
               {t('home.welcome')} <span className={styles.gradientText}>🎙</span>
-              {/* {t('home.welcome')} <span className={styles.gradientText}><MicrophoneIcon /></span> */}
             </h1>
             <p className={styles.heroDescription}>
               {t('home.welcomeDesc')}
@@ -58,63 +58,103 @@ export default function Home() {
           <div className={styles.heroGlow} />
         </section>
 
-        {/* Trending Section */}
-        <section className={styles.section}>
+        {/* About Section */}
+        <section className={styles.aboutSection}>
           <div className={styles.container}>
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}><FlameIcon /> {t('home.trending')}</h2>
-              <a href="/explore?sort=popular" className={styles.seeAll}>{t('common.seeAll')}</a>
-            </div>
-            {loading ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.loading')}</div>
-            ) : trending.length === 0 ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.empty')}</div>
-            ) : (
-              <div className={styles.podcastGrid}>
-                {trending.map((podcast) => (
-                  <PodcastCard key={podcast.id} podcast={podcast} />
-                ))}
+            <div className={styles.aboutGlassCard}>
+              <div className={styles.aboutHeader}>
+                <h2 className={styles.sectionTitle}>{t('home.aboutTitle')}</h2>
               </div>
-            )}
+              <p className={styles.aboutText}>{t('home.aboutDesc')}</p>
+            </div>
           </div>
         </section>
 
-        {/* Latest Section */}
-        <section className={styles.section}>
+        {/* Features Section */}
+        <section className={styles.featuresSection}>
           <div className={styles.container}>
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}><SparklesIcon /> {t('home.latest')}</h2>
-              <a href="/explore?sort=latest" className={styles.seeAll}>{t('common.seeAll')}</a>
+            <div className={styles.sectionHeaderCentered}>
+              <span className={styles.subTitle}>Keşfet</span>
+              <h2 className={styles.sectionTitle}>{t('home.featuresTitle')}</h2>
             </div>
-            {loading ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.loading')}</div>
-            ) : latest.length === 0 ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.empty')}</div>
-            ) : (
-              <div className={styles.podcastGrid}>
-                {latest.map((podcast) => (
-                  <PodcastCard key={podcast.id} podcast={podcast} />
-                ))}
+            <div className={styles.featuresGrid}>
+              <div className={styles.featureCard}>
+                <div className={`${styles.featureIcon} ${styles.socialIcon}`}><HeartIcon /></div>
+                <h3 className={styles.featureTitle}>{t('home.feature1Title')}</h3>
+                <p className={styles.featureDesc}>{t('home.feature1Desc')}</p>
               </div>
-            )}
+
+              <div className={styles.featureCard}>
+                <div className={`${styles.featureIcon} ${styles.uploadIcon}`}><UploadIcon /></div>
+                <h3 className={styles.featureTitle}>{t('home.feature2Title')}</h3>
+                <p className={styles.featureDesc}>{t('home.feature2Desc')}</p>
+              </div>
+
+              <div className={styles.featureCard}>
+                <div className={`${styles.featureIcon} ${styles.playerIcon}`}><MusicNoteIcon /></div>
+                <h3 className={styles.featureTitle}>{t('home.feature3Title')}</h3>
+                <p className={styles.featureDesc}>{t('home.feature3Desc')}</p>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Categories */}
-        <section className={styles.section}>
+        {/* Tech Stack Section */}
+        <section className={styles.techSection}>
           <div className={styles.container}>
-            <h2 className={styles.sectionTitle}><FolderIcon /> {t('home.categories')}</h2>
-            {loading ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>{t('common.loading')}</div>
-            ) : (
-              <div className={styles.categoryGrid}>
-                {categories.slice(0, 8).map((cat) => (
-                  <a key={cat.id} href={`/explore?category=${cat.slug}`} className={styles.categoryCard}>
-                    <span className={styles.categoryName}>{cat.name}</span>
-                  </a>
-                ))}
+            <div className={styles.sectionHeaderCentered}>
+              <span className={styles.subTitle}>Altyapı</span>
+              <h2 className={styles.sectionTitle}>{t('home.techTitle')}</h2>
+            </div>
+            <div className={styles.techGrid}>
+              {techStack.map((tech, idx) => (
+                <div key={idx} className={styles.techCard}>
+                  <div className={styles.techCheck}><CheckCircleIcon /></div>
+                  <div className={styles.techInfo}>
+                    <span className={styles.techType}>{tech.type}</span>
+                    <h3 className={styles.techName}>{tech.name}</h3>
+                    <p className={styles.techDesc}>{tech.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Team Section */}
+        <section className={styles.teamSection}>
+          <div className={styles.container}>
+            <div className={styles.sectionHeaderCentered}>
+              <span className={styles.subTitle}>Ekibimiz</span>
+              <h2 className={styles.sectionTitle}>{t('home.teamTitle')}</h2>
+              <p className={styles.teamSubTitle}>{t('home.teamDesc')}</p>
+            </div>
+            <div className={styles.teamGrid}>
+              {teamMembers.map((member, idx) => (
+                <div key={idx} className={styles.teamCard}>
+                  <div className={styles.avatarCircle}>
+                    {member.avatar}
+                  </div>
+                  <h3 className={styles.memberName}>{member.name}</h3>
+                  <span className={styles.memberRole}>{member.role}</span>
+                  <p className={styles.memberBio}>{member.bio}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Slogan & Final CTA Section */}
+        <section className={styles.sloganSection}>
+          <div className={styles.container}>
+            <div className={styles.sloganGlassCard}>
+              <h2 className={styles.sloganText}>{t('home.slogan')}</h2>
+              <div className={styles.sloganCta}>
+                <a href="/explore" className={styles.ctaPrimary}>
+                  {t('nav.explore')}
+                </a>
               </div>
-            )}
+            </div>
           </div>
         </section>
       </main>
