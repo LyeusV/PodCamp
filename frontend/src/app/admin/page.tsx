@@ -106,7 +106,6 @@ export default function AdminPage() {
   if (!mounted || loading) {
     return (
       <>
-        <Header />
         <main className={styles.page}>
           <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}>
             {t('common.loading')}
@@ -120,7 +119,6 @@ export default function AdminPage() {
 
   return (
     <>
-      <Header />
       <main className={styles.page}>
         <div className={styles.container}>
           <div className={styles.header}>
