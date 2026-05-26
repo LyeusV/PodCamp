@@ -88,7 +88,7 @@ export function Header() {
             onClick={toggleLocale}
             aria-label="Toggle language"
           >
-            {locale === 'tr' ? 'EN' : 'TR'}
+            {locale === 'tr' ? 'TR' : 'EN'}
           </button>
         )}
 

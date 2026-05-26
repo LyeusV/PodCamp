@@ -129,9 +129,9 @@ export default function ExplorePage() {
           {/* Filters */}
           <div className={styles.section}>
             <div className={styles.filters}>
-              <span className={styles.resultCount}>
+              {/* <span className={styles.resultCount}>
                 {podcasts.length} {t('search.podcasts').toLowerCase()}
-              </span>
+              </span> */}
               <div className={styles.sortBtns}>
                 {(['latest', 'popular', 'views'] as const).map((sort) => (
                   <button

@@ -181,12 +181,18 @@ export default function PodcastDetailPage() {
             </div>
 
             <div className={styles.details}>
+
+              <div className={styles.titleRow}>
+
+
               {podcast.category && (
                 <Badge variant="primary" size="lg" className={styles.categoryBadge}>
                   {podcast.category.name}
                 </Badge>
               )}
+
               <h1 className={styles.podcastTitle}>{podcast.title}</h1>
+              </div>
 
               <div className={styles.authorRow}>
                 <Link href={routes.profile(podcast.user.username)} className={styles.authorAvatar}>
@@ -198,24 +204,23 @@ export default function PodcastDetailPage() {
                   </Link>
                   <span className={styles.authorUsername}>@{podcast.user.username}</span>
                 </div>
-                <span className={styles.date}>{formatDate(podcast.createdAt)}</span>
               </div>
 
               <div className={styles.stats}>
                 <div className={styles.stat}>
-                  <span style={{ display: 'flex', color: isLiked ? 'var(--color-error)' : undefined }}>
+                  <span className={styles.statIcon} style={{ display: 'flex', color: isLiked ? 'var(--color-error)' : undefined }}>
                     {isLiked ? <HeartFillIcon /> : <HeartIcon />}
                   </span>
                   <span className={styles.statValue}>{likeCount}</span>
                   <span>{t('podcast.likes')}</span>
                 </div>
                 <div className={styles.stat}>
-                  <span><EyeIcon /></span>
+                  <span className={styles.statIcon}><EyeIcon /></span>
                   <span className={styles.statValue}>{podcast.viewCount}</span>
                   <span>{t('podcast.views')}</span>
                 </div>
                 <div className={styles.stat}>
-                  <span><CommentIcon /></span>
+                  <span className={styles.statIcon}><CommentIcon /></span>
                   <span className={styles.statValue}>{comments.length}</span>
                   <span>{t('podcast.comments')}</span>
                 </div>
@@ -231,12 +236,12 @@ export default function PodcastDetailPage() {
                 >
                   {isLiked ? <HeartFillIcon /> : <HeartIcon />} {likeCount}
                 </button>
-                <button
+                {/* <button
                   className={`${styles.actionBtn} ${isBookmarked ? styles.bookmarked : ''}`}
                   onClick={handleBookmark}
                 >
                   {isBookmarked ? '🔖' : '📑'} Kaydet
-                </button>
+                </button> */}
                 <button className={styles.actionBtn} onClick={handleShare}>
                   🔗 {t('podcast.share')}
                 </button>
@@ -270,6 +275,7 @@ export default function PodcastDetailPage() {
               <p className={styles.descText}>{podcast.description}</p>
             </div>
           )}
+            <span className={styles.date}>{formatDate(podcast.createdAt)}</span>
 
           {/* Comments */}
           <div className={styles.commentsSection}>

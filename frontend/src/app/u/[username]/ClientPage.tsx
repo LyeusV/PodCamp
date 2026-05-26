@@ -114,6 +114,7 @@ export default function ProfilePage() {
 
               {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
 
+
               <div className={styles.statsRow}>
                 <div className={styles.statItem}>
                   <span className={styles.statValue}>{profile.podcastCount}</span>
@@ -128,6 +129,10 @@ export default function ProfilePage() {
                   <span>{t('profile.following')}</span>
                 </div>
               </div>
+
+              {/* <div className={styles.joined}>
+                📅 {formatDate(profile.createdAt)}
+              </div> */}
 
               <div className={styles.profileActions}>
                 {isOwnProfile ? (
@@ -146,9 +151,7 @@ export default function ProfilePage() {
                 )}
               </div>
 
-              <div className={styles.joined}>
-                📅 {formatDate(profile.createdAt)}
-              </div>
+
             </div>
           </div>
 

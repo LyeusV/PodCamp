@@ -44,6 +44,13 @@
   min-width: 0;
 }
 
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
 .categoryBadge {
   margin-bottom: var(--spacing-md);
   width: fit-content;
@@ -150,6 +157,12 @@
   gap: var(--spacing-xs);
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
+}
+
+.statIcon {
+  display: flex;
+  color: var(--color-text-secondary);
+  gap: var(--spacing-xs);
 }
 
 .statValue {
@@ -379,8 +392,10 @@
   .cover { width: 200px; height: 200px; }
   .podcastTitle { font-size: var(--font-size-2xl); }
   .authorRow { justify-content: center; }
-  .stats { justify-content: center; }
+  .stats { justify-content: center; align-items: center; flex-wrap: wrap; }
+  .stat { justify-content: center; align-items: center; }
   .actions { justify-content: center; flex-wrap: wrap; }
   .date { margin-left: 0; }
   .page { padding-bottom: calc(var(--player-height-mobile) + 80px); }
+  .titleRow { align-items: center; justify-content: center; }
 }
