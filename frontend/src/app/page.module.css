@@ -326,6 +326,7 @@
   padding: var(--spacing-3xl) 0;
 }
 
+
 .teamSubTitle {
   font-size: var(--font-size-md);
   color: var(--color-text-secondary);
@@ -338,6 +339,7 @@
   gap: var(--spacing-xl);
   margin-top: var(--spacing-xl);
 }
+
 
 .teamCard {
   padding: var(--spacing-xl);
@@ -433,9 +435,54 @@
   justify-content: center;
 }
 
+/* === Contact Section === */
+.ContactSection {
+  padding: var(--spacing-3xl) 0;
+
+}
+
+
+.ContactSubTitle {
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-xs);
+}
+
+.ContactGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-xl);
+  margin-top: var(--spacing-xl);
+  align-items: center;
+  justify-content: center;
+}
+
+
+.ContactCard {
+  padding: var(--spacing-xl);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+
+}
+
+.contactIcon {
+  color: var(--color-text-primary);
+  background: transparent;
+}
+
+.ContactCard:hover {
+  transform: translateY(-5px);
+  border-color: var(--color-primary) !important;
+  box-shadow: var(--shadow-lg);
+}
+
 /* === Responsive === */
 @media (max-width: 1024px) {
-  .featuresGrid, .techGrid, .teamGrid {
+  .featuresGrid, .techGrid, .teamGrid, .ContactGrid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -458,7 +505,7 @@
     font-size: var(--font-size-2xl);
   }
 
-  .featuresGrid, .techGrid, .teamGrid {
+  .featuresGrid, .techGrid, .teamGrid, .ContactGrid {
     grid-template-columns: 1fr;
     gap: var(--spacing-md);
   }

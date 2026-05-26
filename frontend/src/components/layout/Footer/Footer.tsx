@@ -33,6 +33,11 @@ export function Footer() {
         <div className={styles.copyright}>
           © {new Date().getFullYear()} PodCamp. {t('app.description')}.
         </div>
+
+        <div className={styles.credit}>
+          Created By <a href="https://lyeusv.com" target="_blank" rel="noopener noreferrer">LyeusV</a>
+        </div>
+     
       </div>
     </footer>
   );

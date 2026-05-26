@@ -1,6 +1,6 @@
 {
   "app.name": "PodCamp",
-  "app.tagline": "Sesini Dünyaya Duyur",
+  "app.tagline": "Nigde'nin Sesi Sen Ol",
   "app.description": "Podcast yükle, paylaş ve keşfet",
 
   "nav.home": "Ana Sayfa",
@@ -40,6 +40,10 @@
   "home.feed": "Takip Ettiklerin",
   "home.welcome": "PodCamp'e Hoş Geldin",
   "home.welcomeDesc": "Podcast dünyasını keşfet, kendi sesini paylaş",
+
+  "home.contact": "İletişim",
+  "home.contactSubTitle": "Bize ulaşmak için sosyal medya hesaplarımızı ziyaret edebilirsiniz.",
+
 
   "podcast.play": "Oynat",
   "podcast.pause": "Duraklat",
@@ -111,6 +115,6 @@
   "home.feature3Desc": "Sitede gezinirken ses çalmaya kesintisiz devam eden entegre modern ses oynatıcı.",
   "home.techTitle": "Teknoloji Yığını",
   "home.teamTitle": "Geliştirici Ekibi",
-  "home.teamDesc": "PodCamp, modern web standartları ve güçlü bir backend mimarisi hedeflenerek geliştirilmiştir.",
+  "home.teamDesc": "PodCamp, modern web standartları ve güçlü bir kullanıcı deneyimi hedeflenerek geliştirilmiştir.",
   "home.slogan": "Fikirlerini, hikayelerini ve sesini dünya ile paylaşmaya hazır mısın?"
 }

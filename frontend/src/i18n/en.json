@@ -1,6 +1,6 @@
 {
   "app.name": "PodCamp",
-  "app.tagline": "Make Your Voice Heard",
+  "app.tagline": "Be the voice of Niğde.",
   "app.description": "Upload, share and discover podcasts",
 
   "nav.home": "Home",
@@ -40,6 +40,11 @@
   "home.feed": "Your Feed",
   "home.welcome": "Welcome to PodCamp",
   "home.welcomeDesc": "Discover the world of podcasts, share your voice",
+
+  "home.contact": "Contact",
+  "home.contactSubTitle": "You can visit our social media accounts to reach us.",
+
+
 
   "podcast.play": "Play",
   "podcast.pause": "Pause",
@@ -111,6 +116,6 @@
   "home.feature3Desc": "Integrated modern audio player that continues playing seamlessly while you browse the site.",
   "home.techTitle": "Technology Stack",
   "home.teamTitle": "Developer Team",
-  "home.teamDesc": "PodCamp was developed aiming for modern web standards and a robust backend architecture.",
+  "home.teamDesc": "PodCamp was developed with modern web standards in mind and a strong user experience.",
   "home.slogan": "Are you ready to share your ideas, stories, and voice with the world?"
 }

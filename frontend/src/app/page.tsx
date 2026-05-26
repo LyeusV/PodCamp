@@ -9,7 +9,9 @@ import {
   UploadIcon, 
   MusicNoteIcon, 
   CheckCircleIcon,
-  SparklesIcon
+  SparklesIcon,
+  InstagramIcon,
+  GmailIcon
 } from '@/components/ui/Icons/icons';
 import styles from './page.module.css';
 
@@ -28,9 +30,9 @@ export default function Home() {
   ];
 
   const teamMembers = [
-    { name: 'Ahmet Yılmaz', role: 'Full Stack Developer', avatar: 'AY', bio: 'Backend API tasarımı ve veri tabanı mimarisi.' },
-    { name: 'Elif Kaya', role: 'Frontend Developer', avatar: 'EK', bio: 'Kullanıcı deneyimi, arayüz bileşenleri ve durum yönetimi.' },
-    { name: 'Can Demir', role: 'UI/UX Designer', avatar: 'CD', bio: 'Modern tasarım sistemleri, görsel kimlik ve kullanıcı akışları.' }
+    { name: 'Damla Karademir', role: 'Proje Yöneticisi / Podcast Yayıncısı', avatar: 'DK', bio: 'Projenin fikri, koordine edilmesi ve yürütülmesi. Tasarım ve reklam süreci', link:"https://www.linkedin.com/in/agorasylwia/" },
+    { name: 'Gizem Işık', role: 'Podcast Yayıncısı', avatar: 'GI', bio: 'İçerik üretimi ve sosyal medya yönetimi' },
+    { name: 'Ömer Faruk Çağdaş', role: 'Full Stack Developer', avatar: 'OF', bio: 'Web geliştirme ve yayımlama', link:"https://linkedin.com/in/lyeusv" }
   ];
 
   return (
@@ -102,7 +104,7 @@ export default function Home() {
         </section>
 
         {/* Tech Stack Section */}
-        <section className={styles.techSection}>
+        {/* <section className={styles.techSection}>
           <div className={styles.container}>
             <div className={styles.sectionHeaderCentered}>
               <span className={styles.subTitle}>Altyapı</span>
@@ -121,7 +123,7 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* Team Section */}
         <section className={styles.teamSection}>
@@ -133,7 +135,7 @@ export default function Home() {
             </div>
             <div className={styles.teamGrid}>
               {teamMembers.map((member, idx) => (
-                <Card key={idx} hoverable className={styles.teamCard}>
+                <Card key={idx} hoverable className={styles.teamCard} style={{ cursor: member.link ? 'pointer' : 'default' }} onClick={() => member.link && window.open(member.link, '_blank')}>
                   <div className={styles.avatarCircle}>
                     {member.avatar}
                   </div>
@@ -159,6 +161,39 @@ export default function Home() {
             </Card>
           </div>
         </section>
+
+        <section className={styles.contactSection}>
+          <div className={styles.sectionHeaderCentered}>
+              <span className={styles.subTitle}>İletişim</span>
+              <h2 className={styles.sectionTitle}>{t('home.contact')}</h2>
+              <p className={styles.ContactSubTitle}>{t('home.contactSubTitle')}</p>
+            </div>
+
+            <div className={styles.container}>
+            <div className={styles.ContactGrid}> 
+              
+              <Card hoverable className={styles.ContactCard} onClick={() => window.open("mailto:podcamp.app@gmail.com", '_blank')} style={{ cursor: 'pointer' }}>
+              <div className={`${styles.featureIcon} ${styles.contactIcon}`}>
+                <GmailIcon />
+              </div>
+                <span className={styles.memberRole}>podcamp.app@gmail.com</span>
+              </Card>
+
+
+              <Card hoverable className={styles.ContactCard} onClick={() => window.open("https://www.instagram.com/podcamp.app/", '_blank')} style={{ cursor: 'pointer' }}>
+              <div className={`${styles.featureIcon} ${styles.contactIcon}`}>
+                <InstagramIcon />
+              </div>
+                <span className={styles.memberRole}>podcamp.app</span>
+              </Card>
+
+
+            </div>
+          </div>
+        </section>
+
+
+
       </main>
     </>
   );
