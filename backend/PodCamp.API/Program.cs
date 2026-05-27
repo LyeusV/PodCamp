@@ -20,8 +20,8 @@ builder.Services.AddSingleton<IStorageService, StorageService>();
 // Caching
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    var connString = builder.Configuration["Redis:ConnectionString"];
-    if (!string.IsNullOrEmpty(connString) && !connString.Contains("abortConnect"))
+    var connString = builder.Configuration["Redis:ConnectionString"] ?? "redis:6379";
+    if (!connString.Contains("abortConnect"))
     {
         connString += ",abortConnect=false";
     }
