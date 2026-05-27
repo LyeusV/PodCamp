@@ -8,7 +8,9 @@ import { Button } from '@/components/ui/Button';
 import { useLocale } from '@/hooks/useLocale';
 import { usePlayerStore } from '@/store/playerStore';
 import { podcastService, categoryService } from '@/services/podcastService';
+import { userService, UserSearchResult } from '@/services/userService';
 import { Podcast, Category } from '@/types';
+import Link from 'next/link';
 import { SearchIcon, SparklesIcon, FlameIcon, EyeIcon, MicrophoneIcon } from '@/components/ui/Icons/icons';
 import styles from './explore.module.css';
 
@@ -20,6 +22,7 @@ export default function ExplorePage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
+  const [users, setUsers] = useState<UserSearchResult[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'latest' | 'popular' | 'views'>('latest');
   const [page, setPage] = useState(1);
@@ -62,6 +65,11 @@ export default function ExplorePage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (search !== undefined) fetchPodcasts(true);
+      if (search.trim().length > 0) {
+        userService.searchUsers(search).then(res => setUsers(res.items)).catch(() => setUsers([]));
+      } else {
+        setUsers([]);
+      }
     }, 400);
     return () => clearTimeout(timer);
   }, [search]);
@@ -146,6 +154,30 @@ export default function ExplorePage() {
                 ))}
               </div>
             </div>
+
+            {/* Users */}
+            {users.length > 0 && search.trim() !== '' && (
+              <div className={styles.usersSection}>
+                <h3 className={styles.sectionHeading}>Profiller</h3>
+                <div className={styles.usersGrid}>
+                  {users.map(user => (
+                    <Link key={user.id} href={`/profile/${user.username}`} className={styles.userCard}>
+                      <div className={styles.userAvatar}>
+                        {user.avatarUrl ? (
+                          <img src={user.avatarUrl} alt={user.username} />
+                        ) : (
+                          <span>{user.firstName.charAt(0)}</span>
+                        )}
+                      </div>
+                      <div className={styles.userInfo}>
+                        <div className={styles.userName}>{user.firstName} {user.lastName}</div>
+                        <div className={styles.userUsername}>@{user.username}</div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Grid */}
             {loading && podcasts.length === 0 ? (

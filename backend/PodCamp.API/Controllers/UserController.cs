@@ -61,6 +61,36 @@ public class UserController : ControllerBase
         });
     }
 
+    [HttpGet("search")]
+    public async Task<IActionResult> SearchUsers([FromQuery] string q, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        if (string.IsNullOrWhiteSpace(q))
+            return Ok(new { Items = Array.Empty<object>(), Total = 0 });
+
+        q = q.ToLower();
+        var query = _context.Users
+            .Where(u => u.Status == Core.Enums.UserStatus.Active &&
+                (u.Username.ToLower().Contains(q) || u.FirstName.ToLower().Contains(q) || u.LastName.ToLower().Contains(q)));
+
+        var total = await query.CountAsync();
+        var users = await query
+            .OrderBy(u => u.Username)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(u => new
+            {
+                u.Id,
+                u.FirstName,
+                u.LastName,
+                u.Username,
+                u.AvatarUrl,
+                u.Bio
+            })
+            .ToListAsync();
+
+        return Ok(new { Items = users, Total = total, Page = page, PageSize = pageSize });
+    }
+
     [Authorize]
     [HttpPut("me")]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request)
