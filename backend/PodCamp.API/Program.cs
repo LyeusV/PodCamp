@@ -17,17 +17,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPodcastService, PodcastService>();
 builder.Services.AddSingleton<IStorageService, StorageService>();
 
-// Caching
-builder.Services.AddStackExchangeRedisCache(options =>
-{
-    var connString = builder.Configuration["Redis:ConnectionString"] ?? "redis:6379";
-    if (!connString.Contains("abortConnect"))
-    {
-        connString += ",abortConnect=false";
-    }
-    options.Configuration = connString;
-    options.InstanceName = "PodCamp_";
-});
+// Caching (Using in-memory cache to avoid Docker network issues with Redis)
+builder.Services.AddDistributedMemoryCache();
 
 // JWT Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
