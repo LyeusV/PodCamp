@@ -20,7 +20,12 @@ builder.Services.AddSingleton<IStorageService, StorageService>();
 // Caching
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration["Redis:ConnectionString"];
+    var connString = builder.Configuration["Redis:ConnectionString"];
+    if (!string.IsNullOrEmpty(connString) && !connString.Contains("abortConnect"))
+    {
+        connString += ",abortConnect=false";
+    }
+    options.Configuration = connString;
     options.InstanceName = "PodCamp_";
 });
 
