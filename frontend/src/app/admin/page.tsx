@@ -153,6 +153,20 @@ export default function AdminPage() {
     });
   };
 
+  const togglePodcastStatus = (id: string, title: string, isHidden: boolean) => {
+    showConfirm({
+      title: isHidden ? 'Podcasti Aktif Et' : 'Podcasti Gizle',
+      message: `"${title}" podcastini ${isHidden ? 'aktif etmek' : 'gizlemek'} istediğinize emin misiniz?`,
+      type: 'warning',
+      confirmText: isHidden ? 'Aktif Et' : 'Gizle',
+      onConfirm: async () => {
+        await api.put(`/podcast/${id}/toggle-status`);
+        fetchData();
+        showSuccess(isHidden ? 'Podcast aktif edildi' : 'Podcast gizlendi');
+      },
+    });
+  };
+
   // ─── Category Management ───
   const openCategoryModal = (cat?: AdminCategory) => {
     if (cat) {
@@ -357,19 +371,34 @@ export default function AdminPage() {
                         </td>
                         <td>
                           {p.status !== 'Deleted' && (
-                            <button 
-                              onClick={() => deletePodcast(p.id, p.title)}
-                              style={{ 
-                                padding: '4px 8px', 
-                                borderRadius: '4px',
-                                background: 'var(--color-error-light)',
-                                color: 'var(--color-error)',
-                                border: 'none',
-                                cursor: 'pointer'
-                              }}
-                            >
-                              Sil
-                            </button>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <button 
+                                onClick={() => togglePodcastStatus(p.id, p.title, p.status === 'Hidden')}
+                                style={{ 
+                                  padding: '4px 8px', 
+                                  borderRadius: '4px',
+                                  background: 'var(--color-surface)',
+                                  color: 'var(--color-text)',
+                                  border: '1px solid var(--color-border)',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                {p.status === 'Hidden' ? 'Göster' : 'Gizle'}
+                              </button>
+                              <button 
+                                onClick={() => deletePodcast(p.id, p.title)}
+                                style={{ 
+                                  padding: '4px 8px', 
+                                  borderRadius: '4px',
+                                  background: 'var(--color-error-light)',
+                                  color: 'var(--color-error)',
+                                  border: 'none',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                Sil
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>

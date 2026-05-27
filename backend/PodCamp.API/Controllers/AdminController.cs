@@ -198,9 +198,12 @@ public class AdminController : ControllerBase
     [HttpGet("comments")]
     public async Task<IActionResult> GetComments([FromQuery] int page = 1, [FromQuery] int pageSize = 50)
     {
-        var comments = await _context.Comments
+        var query = _context.Comments
             .Include(c => c.User)
             .Include(c => c.Podcast)
+            .Where(c => c.Podcast.Status != Core.Enums.PodcastStatus.Deleted);
+
+        var comments = await query
             .OrderByDescending(c => c.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -214,7 +217,7 @@ public class AdminController : ControllerBase
             })
             .ToListAsync();
 
-        var total = await _context.Comments.CountAsync();
+        var total = await query.CountAsync();
         return Ok(new { Items = comments, Total = total });
     }
 

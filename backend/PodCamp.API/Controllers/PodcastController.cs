@@ -57,6 +57,9 @@ public class PodcastController : ControllerBase
         if (podcast == null)
             return NotFound(new { error = "Podcast not found" });
 
+        if (podcast.Status == "Hidden" && podcast.User.Id != userId && !User.IsInRole("Admin"))
+            return NotFound(new { error = "Podcast not found" });
+
         // Increment view count (fire and forget)
         _ = _podcastService.IncrementViewCountAsync(id);
 

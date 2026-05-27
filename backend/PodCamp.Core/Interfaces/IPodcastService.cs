@@ -16,7 +16,7 @@ public interface IPodcastService
     Task<PodcastListResult> GetBookmarksAsync(Guid userId, int page = 1, int pageSize = 20);
     Task<PodcastListResult> GetTrendingAsync(int page = 1, int pageSize = 20);
     Task<PodcastListResult> GetLatestAsync(int page = 1, int pageSize = 20);
-    Task<PodcastListResult> GetUserPodcastsAsync(Guid userId, int page = 1, int pageSize = 20);
+    Task<PodcastListResult> GetUserPodcastsAsync(Guid userId, int page = 1, int pageSize = 20, bool includeHidden = false);
     Task<PodcastListResult> GetFeedAsync(Guid userId, int page = 1, int pageSize = 20);
     Task IncrementViewCountAsync(Guid podcastId);
     Task PopulateUserSpecificDataAsync(PodcastListResult result, Guid userId);

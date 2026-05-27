@@ -34,6 +34,7 @@ public class PodcastService : IPodcastService
             .Include(p => p.User)
             .Include(p => p.Category)
             .Include(p => p.Likes)
+            .Include(p => p.Comments)
             .Where(p => p.Status == PodcastStatus.Active);
 
         // Category filter
@@ -86,7 +87,8 @@ public class PodcastService : IPodcastService
             .Include(p => p.Category)
             .Include(p => p.Likes)
             .Include(p => p.Comments)
-            .FirstOrDefaultAsync(p => p.Id == id && p.Status == PodcastStatus.Active);
+            .Include(p => p.Comments)
+            .FirstOrDefaultAsync(p => p.Id == id && p.Status != PodcastStatus.Deleted);
 
         if (podcast == null) return null;
 
@@ -227,6 +229,7 @@ public class PodcastService : IPodcastService
             .Include(p => p.Category)
             .Include(p => p.Likes)
             .Include(p => p.Comments)
+            .Include(p => p.Comments)
             .Select(p => MapToDetailDto(p, userId))
             .ToListAsync();
 
@@ -256,6 +259,7 @@ public class PodcastService : IPodcastService
             .Include(p => p.User)
             .Include(p => p.Category)
             .Include(p => p.Likes)
+            .Include(p => p.Comments)
             .Where(p => p.Status == PodcastStatus.Active)
             .OrderByDescending(p => p.Likes.Count(l => l.CreatedAt >= sevenDaysAgo))
             .ThenByDescending(p => p.ViewCount);
@@ -293,6 +297,7 @@ public class PodcastService : IPodcastService
             .Include(p => p.User)
             .Include(p => p.Category)
             .Include(p => p.Likes)
+            .Include(p => p.Comments)
             .Where(p => p.Status == PodcastStatus.Active)
             .OrderByDescending(p => p.CreatedAt);
 
@@ -315,13 +320,14 @@ public class PodcastService : IPodcastService
         return result;
     }
 
-    public async Task<PodcastListResult> GetUserPodcastsAsync(Guid userId, int page = 1, int pageSize = 20)
+    public async Task<PodcastListResult> GetUserPodcastsAsync(Guid userId, int page = 1, int pageSize = 20, bool includeHidden = false)
     {
         var query = _context.Podcasts
             .Include(p => p.User)
             .Include(p => p.Category)
             .Include(p => p.Likes)
-            .Where(p => p.UserId == userId && p.Status == PodcastStatus.Active)
+            .Include(p => p.Comments)
+            .Where(p => p.UserId == userId && (p.Status == PodcastStatus.Active || (includeHidden && p.Status == PodcastStatus.Hidden)))
             .OrderByDescending(p => p.CreatedAt);
 
         var totalCount = await query.CountAsync();
@@ -348,6 +354,7 @@ public class PodcastService : IPodcastService
             .Include(p => p.User)
             .Include(p => p.Category)
             .Include(p => p.Likes)
+            .Include(p => p.Comments)
             .Where(p => followingIds.Contains(p.UserId) && p.Status == PodcastStatus.Active)
             .OrderByDescending(p => p.CreatedAt);
 

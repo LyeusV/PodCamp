@@ -69,6 +69,12 @@ export function PodcastCard({ podcast, variant = 'vertical' }: PodcastCardProps)
             {podcast.category.name}
           </Badge>
         )}
+
+        {podcast.status === 'Hidden' && (
+          <Badge className={styles.hiddenBadge} variant="warning">
+            Gizli
+          </Badge>
+        )}
       </div>
 
       <div className={styles.info}>

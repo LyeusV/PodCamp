@@ -109,8 +109,10 @@ public class UserController : ControllerBase
     [HttpGet("{id:guid}/podcasts")]
     public async Task<IActionResult> GetUserPodcasts(Guid id, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
-        var result = await _podcastService.GetUserPodcastsAsync(id, page, Math.Min(pageSize, 50));
         var currentUserId = GetCurrentUserId();
+        var isAdmin = User.IsInRole("Admin");
+        bool includeHidden = currentUserId == id || isAdmin;
+        var result = await _podcastService.GetUserPodcastsAsync(id, page, Math.Min(pageSize, 50), includeHidden);
         if (currentUserId.HasValue)
         {
             await _podcastService.PopulateUserSpecificDataAsync(result, currentUserId.Value);
