@@ -27,11 +27,16 @@ public class CommentController : ControllerBase
     [HttpGet("podcast/{podcastId:guid}")]
     public async Task<IActionResult> GetComments(Guid podcastId)
     {
+        var currentUserId = GetCurrentUserId();
+
         var comments = await _context.Comments
             .Where(c => c.PodcastId == podcastId && c.ParentId == null)
             .Include(c => c.User)
+            .Include(c => c.Likes)
             .Include(c => c.Replies)
                 .ThenInclude(r => r.User)
+            .Include(c => c.Replies)
+                .ThenInclude(r => r.Likes)
             .OrderByDescending(c => c.CreatedAt)
             .Select(c => new
             {
@@ -39,6 +44,9 @@ public class CommentController : ControllerBase
                 c.Content,
                 c.CreatedAt,
                 c.UpdatedAt,
+                c.IsEdited,
+                LikeCount = c.Likes.Count,
+                IsLiked = currentUserId.HasValue && c.Likes.Any(l => l.UserId == currentUserId.Value),
                 User = new { c.User.Id, c.User.FirstName, c.User.LastName, c.User.Username, c.User.AvatarUrl },
                 Replies = c.Replies
                     .OrderBy(r => r.CreatedAt)
@@ -48,7 +56,10 @@ public class CommentController : ControllerBase
                         r.Content,
                         r.CreatedAt,
                         r.UpdatedAt,
+                        r.IsEdited,
                         r.ParentId,
+                        LikeCount = r.Likes.Count,
+                        IsLiked = currentUserId.HasValue && r.Likes.Any(l => l.UserId == currentUserId.Value),
                         User = new { r.User.Id, r.User.FirstName, r.User.LastName, r.User.Username, r.User.AvatarUrl }
                     })
             })
@@ -90,6 +101,9 @@ public class CommentController : ControllerBase
             comment.Content,
             comment.CreatedAt,
             comment.ParentId,
+            comment.IsEdited,
+            LikeCount = 0,
+            IsLiked = false,
             User = new { comment.User.Id, comment.User.FirstName, comment.User.LastName, comment.User.Username, comment.User.AvatarUrl }
         });
     }
@@ -105,9 +119,11 @@ public class CommentController : ControllerBase
             return NotFound(new { error = "Comment not found" });
 
         comment.Content = request.Content.Trim();
+        comment.IsEdited = true;
+        comment.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
 
-        return Ok(new { message = "Comment updated" });
+        return Ok(new { message = "Comment updated", isEdited = true });
     }
 
     [Authorize]
@@ -119,8 +135,13 @@ public class CommentController : ControllerBase
             .Include(c => c.Replies)
             .FirstOrDefaultAsync(c => c.Id == id);
 
-        if (comment == null || comment.UserId != userId)
+        if (comment == null)
             return NotFound(new { error = "Comment not found" });
+
+        // Allow owner or admin to delete
+        var isAdmin = User.IsInRole("Admin");
+        if (comment.UserId != userId && !isAdmin)
+            return Forbid();
 
         // Delete all replies first
         _context.Comments.RemoveRange(comment.Replies);
@@ -128,6 +149,36 @@ public class CommentController : ControllerBase
         await _context.SaveChangesAsync();
 
         return Ok(new { message = "Comment deleted" });
+    }
+
+    [Authorize]
+    [HttpPost("{id:guid}/like")]
+    public async Task<IActionResult> ToggleCommentLike(Guid id)
+    {
+        var userId = GetCurrentUserId()!.Value;
+        var comment = await _context.Comments.FindAsync(id);
+        if (comment == null) return NotFound();
+
+        var existing = await _context.CommentLikes
+            .FirstOrDefaultAsync(cl => cl.CommentId == id && cl.UserId == userId);
+
+        if (existing != null)
+        {
+            _context.CommentLikes.Remove(existing);
+            await _context.SaveChangesAsync();
+            var unlikeCount = await _context.CommentLikes.CountAsync(cl => cl.CommentId == id);
+            return Ok(new { isLiked = false, likeCount = unlikeCount });
+        }
+
+        _context.CommentLikes.Add(new Core.Entities.CommentLike
+        {
+            Id = Guid.NewGuid(),
+            CommentId = id,
+            UserId = userId
+        });
+        await _context.SaveChangesAsync();
+        var likeCount = await _context.CommentLikes.CountAsync(cl => cl.CommentId == id);
+        return Ok(new { isLiked = true, likeCount });
     }
 }
 

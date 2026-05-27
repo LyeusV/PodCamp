@@ -143,6 +143,18 @@ public class PodcastController : ControllerBase
     }
 
     [Authorize]
+    [HttpPut("{id:guid}/toggle-status")]
+    public async Task<IActionResult> ToggleStatus(Guid id)
+    {
+        var userId = GetCurrentUserId()!.Value;
+        var isAdmin = User.IsInRole("Admin");
+        var success = await _podcastService.ToggleStatusAsync(id, userId, isAdmin);
+        if (!success)
+            return NotFound(new { error = "Podcast not found or you don't have permission" });
+        return Ok(new { message = "Status toggled" });
+    }
+
+    [Authorize]
     [HttpPost("{id:guid}/like")]
     public async Task<IActionResult> ToggleLike(Guid id)
     {

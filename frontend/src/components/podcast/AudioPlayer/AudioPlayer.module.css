@@ -387,3 +387,77 @@
   background: var(--color-border);
 }
 
+/* ─── Expanded Actions Row ─── */
+.expandedActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-lg);
+  width: 100%;
+  flex-wrap: wrap;
+  margin-top: var(--spacing-sm);
+  flex: none;
+}
+
+.expandedBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all var(--transition-fast);
+}
+
+.expandedBtn:hover {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.expandedBtnActive {
+  color: var(--color-error, #ef4444);
+}
+
+.expandedStat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* Speed Control */
+.speedControl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--color-surface-hover);
+  border-radius: var(--radius-full);
+  padding: 3px;
+}
+
+.speedBtn {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.speedBtn:hover {
+  color: var(--color-text-primary);
+}
+
+.speedActive {
+  background: var(--color-primary);
+  color: white;
+}

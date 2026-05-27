@@ -8,6 +8,8 @@ import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
+import { useModal } from '@/hooks/useModal';
 import { useLocale } from '@/hooks/useLocale';
 import { useAuthStore } from '@/store/authStore';
 import { usePlayerStore } from '@/store/playerStore';
@@ -52,10 +54,19 @@ export default function PodcastDetailPage() {
   const [likeCount, setLikeCount] = useState(0);
   const [isBookmarked, setIsBookmarked] = useState(false);
 
+  // Edit state
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
+
   // Share state
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
+
+  // Modal hook for confirmations
+  const { modalState, loading: modalLoading, closeModal, showConfirm, showSuccess, showError, handleConfirm } = useModal();
 
   const podcastId = params.id as string;
 
@@ -123,6 +134,66 @@ export default function PodcastDetailPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // ─── Podcast Edit ───
+  const openEditModal = () => {
+    if (!podcast) return;
+    setEditTitle(podcast.title);
+    setEditDescription(podcast.description || '');
+    setIsEditOpen(true);
+  };
+
+  const handleEditSave = async () => {
+    if (!podcast) return;
+    setEditSaving(true);
+    try {
+      await podcastService.update(podcast.id, {
+        title: editTitle,
+        description: editDescription,
+      });
+      setPodcast(prev => prev ? { ...prev, title: editTitle, description: editDescription, isEdited: true } : null);
+      setIsEditOpen(false);
+      showSuccess('Podcast başarıyla güncellendi');
+    } catch (err: any) {
+      showError(err?.response?.data?.error || 'Podcast güncellenirken bir hata oluştu', err?.response?.status?.toString());
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+  // ─── Podcast Delete ───
+  const handleDeletePodcast = () => {
+    showConfirm({
+      title: 'Podcast Sil',
+      message: 'Bu podcasti kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.',
+      type: 'danger',
+      confirmText: 'Evet, Sil',
+      onConfirm: async () => {
+        await api.delete(`/podcast/${podcast!.id}`);
+        showSuccess('Podcast başarıyla silindi');
+        setTimeout(() => router.push(routes.home), 1500);
+      },
+    });
+  };
+
+  // ─── Podcast Toggle Status ───
+  const handleToggleStatus = () => {
+    const isActive = podcast?.status === 'Active';
+    showConfirm({
+      title: isActive ? 'Podcasti Gizle' : 'Podcasti Yayınla',
+      message: isActive
+        ? 'Bu podcast gizlenecek ve kimse tarafından görüntülenemeyecek. Daha sonra tekrar aktif edebilirsiniz.'
+        : 'Bu podcast tekrar aktif hale getirilecek ve herkes tarafından görüntülenebilecek.',
+      type: 'warning',
+      confirmText: isActive ? 'Gizle' : 'Yayınla',
+      onConfirm: async () => {
+        await podcastService.toggleStatus(podcast!.id);
+        setPodcast(prev => prev ? { ...prev, status: isActive ? 'Hidden' : 'Active' } : null);
+        showSuccess(isActive ? 'Podcast gizlendi' : 'Podcast yayında!');
+      },
+    });
+  };
+
+  // ─── Comments ───
   const handleComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!commentText.trim() || !isAuthenticated) return;
@@ -156,6 +227,58 @@ export default function PodcastDetailPage() {
     } catch { }
   };
 
+  // ─── Comment Delete ───
+  const handleDeleteComment = (commentId: string, isReply: boolean, parentId?: string) => {
+    showConfirm({
+      title: 'Yorumu Sil',
+      message: isReply
+        ? 'Bu yanıtı silmek istediğinize emin misiniz?'
+        : 'Bu yorumu ve tüm yanıtlarını silmek istediğinize emin misiniz?',
+      type: 'danger',
+      confirmText: 'Sil',
+      onConfirm: async () => {
+        await api.delete(`/comment/${commentId}`);
+        if (isReply && parentId) {
+          setComments(prev => prev.map(c =>
+            c.id === parentId
+              ? { ...c, replies: c.replies.filter((r: any) => r.id !== commentId) }
+              : c
+          ));
+        } else {
+          setComments(prev => prev.filter(c => c.id !== commentId));
+        }
+      },
+    });
+  };
+
+  // ─── Comment Like ───
+  const handleCommentLike = async (commentId: string, isReply: boolean, parentId?: string) => {
+    if (!isAuthenticated) { router.push(routes.login); return; }
+    try {
+      const res = await api.post(`/comment/${commentId}/like`);
+      if (isReply && parentId) {
+        setComments(prev => prev.map(c =>
+          c.id === parentId
+            ? { ...c, replies: c.replies.map((r: any) => r.id === commentId ? { ...r, isLiked: res.data.isLiked, likeCount: res.data.likeCount } : r) }
+            : c
+        ));
+      } else {
+        setComments(prev => prev.map(c =>
+          c.id === commentId ? { ...c, isLiked: res.data.isLiked, likeCount: res.data.likeCount } : c
+        ));
+      }
+    } catch { }
+  };
+
+  const canDeleteComment = (commentUserId: string) => {
+    if (!user) return false;
+    return user.id === commentUserId || user.role === 'Admin';
+  };
+
+  const isOwner = user && podcast && user.username === podcast.user.username;
+  const isAdmin = user?.role === 'Admin';
+  const canManage = isOwner || isAdmin;
+
   if (!mounted || loading) {
     return (
       <>
@@ -172,6 +295,13 @@ export default function PodcastDetailPage() {
     <>
       <main className={styles.page}>
         <div className={styles.container}>
+          {/* Hidden badge */}
+          {podcast.status === 'Hidden' && canManage && (
+            <div style={{ textAlign: 'center', padding: 'var(--spacing-md)', background: 'rgba(245, 158, 11, 0.1)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--spacing-md)', color: '#f59e0b', fontSize: '14px' }}>
+              ⚠️ Bu podcast şu anda gizli durumda ve sadece sizin tarafınızdan görüntülenebilir.
+            </div>
+          )}
+
           {/* Hero */}
           <div className={styles.hero}>
             <div className={styles.cover}>
@@ -184,14 +314,20 @@ export default function PodcastDetailPage() {
 
               <div className={styles.titleRow}>
 
-
               {podcast.category && (
                 <Badge variant="primary" size="lg" className={styles.categoryBadge}>
                   {podcast.category.name}
                 </Badge>
               )}
 
-              <h1 className={styles.podcastTitle}>{podcast.title}</h1>
+              <h1 className={styles.podcastTitle}>
+                {podcast.title}
+                {podcast.isEdited && (
+                  <span style={{ fontSize: '12px', color: 'var(--color-text-muted)', fontWeight: 400, marginLeft: '8px', verticalAlign: 'middle' }}>
+                    (düzenlendi)
+                  </span>
+                )}
+              </h1>
               </div>
 
               <div className={styles.authorRow}>
@@ -236,33 +372,26 @@ export default function PodcastDetailPage() {
                 >
                   {isLiked ? <HeartFillIcon /> : <HeartIcon />} {likeCount}
                 </button>
-                {/* <button
-                  className={`${styles.actionBtn} ${isBookmarked ? styles.bookmarked : ''}`}
-                  onClick={handleBookmark}
-                >
-                  {isBookmarked ? '🔖' : '📑'} Kaydet
-                </button> */}
                 <button className={styles.actionBtn} onClick={handleShare}>
                   🔗 {t('podcast.share')}
                 </button>
-                {(user?.username === podcast.user.username || user?.role === 'Admin') && (
-                  <button
-                    className={styles.actionBtn}
-                    style={{ color: 'var(--color-error)' }}
-                    onClick={async () => {
-                      if (window.confirm(t('common.confirm') + '?')) {
-                        try {
-                          await api.delete(`/podcast/${podcast.id}`);
-                          router.push(routes.home);
-                        } catch (err) {
-                          alert(t('common.error'));
-                        }
-                      }
-                    }}
-                    title={t('common.delete')}
-                  >
-                    🗑
-                  </button>
+                {canManage && (
+                  <>
+                    <button className={styles.actionBtn} onClick={openEditModal} title="Düzenle">
+                      ✏️ Düzenle
+                    </button>
+                    <button className={styles.actionBtn} onClick={handleToggleStatus} title={podcast.status === 'Active' ? 'Gizle' : 'Yayınla'}>
+                      {podcast.status === 'Active' ? '👁️‍🗨️ Gizle' : '📢 Yayınla'}
+                    </button>
+                    <button
+                      className={styles.actionBtn}
+                      style={{ color: 'var(--color-error)' }}
+                      onClick={handleDeletePodcast}
+                      title={t('common.delete')}
+                    >
+                      🗑
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -316,19 +445,40 @@ export default function PodcastDetailPage() {
                   <div className={styles.commentBody}>
                     <div className={styles.commentMeta}>
                       <span className={styles.commentAuthor}>
-                        {comment.user?.firstName} {comment.user?.lastName}
+                        @{comment.user?.username || '?'}
                       </span>
-                      <span className={styles.commentDate}>{timeAgo(comment.createdAt)}</span>
+                      <span className={styles.commentDate}>
+                        {timeAgo(comment.createdAt)}
+                        {comment.isEdited && <span style={{ marginLeft: '4px', fontSize: '11px', color: 'var(--color-text-muted)' }}>(düzenlendi)</span>}
+                      </span>
                     </div>
                     <div className={styles.commentContent}>{comment.content}</div>
-                    {isAuthenticated && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '6px' }}>
+                      {isAuthenticated && (
+                        <button
+                          className={styles.replyBtn}
+                          onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
+                        >
+                          <CommentIcon /> {t('comment.reply')}
+                        </button>
+                      )}
                       <button
                         className={styles.replyBtn}
-                        onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
+                        onClick={() => handleCommentLike(comment.id, false)}
+                        style={{ color: comment.isLiked ? 'var(--color-error)' : undefined }}
                       >
-                        <CommentIcon /> {t('comment.reply')}
+                        {comment.isLiked ? <HeartFillIcon /> : <HeartIcon />} {comment.likeCount || 0}
                       </button>
-                    )}
+                      {canDeleteComment(comment.user?.id) && (
+                        <button
+                          className={styles.replyBtn}
+                          style={{ color: 'var(--color-error)' }}
+                          onClick={() => handleDeleteComment(comment.id, false)}
+                        >
+                          🗑 Sil
+                        </button>
+                      )}
+                    </div>
 
                     {/* Replies */}
                     {comment.replies && comment.replies.length > 0 && (
@@ -341,11 +491,32 @@ export default function PodcastDetailPage() {
                             <div className={styles.commentBody}>
                               <div className={styles.commentMeta}>
                                 <span className={styles.commentAuthor}>
-                                  {reply.user?.firstName} {reply.user?.lastName}
+                                  @{reply.user?.username || '?'}
                                 </span>
-                                <span className={styles.commentDate}>{timeAgo(reply.createdAt)}</span>
+                                <span className={styles.commentDate}>
+                                  {timeAgo(reply.createdAt)}
+                                  {reply.isEdited && <span style={{ marginLeft: '4px', fontSize: '11px', color: 'var(--color-text-muted)' }}>(düzenlendi)</span>}
+                                </span>
                               </div>
                               <div className={styles.commentContent}>{reply.content}</div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '6px' }}>
+                                <button
+                                  className={styles.replyBtn}
+                                  onClick={() => handleCommentLike(reply.id, true, comment.id)}
+                                  style={{ color: reply.isLiked ? 'var(--color-error)' : undefined }}
+                                >
+                                  {reply.isLiked ? <HeartFillIcon /> : <HeartIcon />} {reply.likeCount || 0}
+                                </button>
+                                {canDeleteComment(reply.user?.id) && (
+                                  <button
+                                    className={styles.replyBtn}
+                                    style={{ color: 'var(--color-error)' }}
+                                    onClick={() => handleDeleteComment(reply.id, true, comment.id)}
+                                  >
+                                    🗑 Sil
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </div>
                         ))}
@@ -410,6 +581,84 @@ export default function PodcastDetailPage() {
           {copied && <span className={styles.copySuccess}>✓ Bağlantı panoya kopyalandı!</span>}
         </div>
       </Modal>
+
+      {/* Edit Modal */}
+      <Modal
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        title="Podcast Düzenle"
+        size="md"
+        footer={
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+            <Button variant="secondary" onClick={() => setIsEditOpen(false)} disabled={editSaving}>
+              İptal
+            </Button>
+            <Button variant="primary" onClick={handleEditSave} disabled={editSaving || !editTitle.trim()}>
+              {editSaving ? 'Kaydediliyor...' : 'Kaydet'}
+            </Button>
+          </div>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+          <div>
+            <label style={{ display: 'block', marginBottom: '6px', fontSize: '14px', color: 'var(--color-text-secondary)', fontWeight: 500 }}>
+              Başlık
+            </label>
+            <input
+              type="text"
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '10px 14px',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-border)',
+                background: 'var(--color-surface-hover)',
+                color: 'var(--color-text-primary)',
+                fontSize: '14px',
+              }}
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', marginBottom: '6px', fontSize: '14px', color: 'var(--color-text-secondary)', fontWeight: 500 }}>
+              Açıklama
+            </label>
+            <textarea
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+              rows={5}
+              style={{
+                width: '100%',
+                padding: '10px 14px',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-border)',
+                background: 'var(--color-surface-hover)',
+                color: 'var(--color-text-primary)',
+                fontSize: '14px',
+                resize: 'vertical',
+              }}
+            />
+          </div>
+          <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+            ℹ️ Ses dosyası değiştirilemez. Düzenlenen podcastlerde &quot;düzenlendi&quot; etiketi görünecektir.
+          </p>
+        </div>
+      </Modal>
+
+      {/* Confirm/Success/Error Modal */}
+      <ConfirmModal
+        isOpen={modalState.isOpen}
+        onClose={closeModal}
+        onConfirm={handleConfirm}
+        title={modalState.title}
+        message={modalState.message}
+        type={modalState.type}
+        confirmText={modalState.confirmText}
+        cancelText={modalState.cancelText}
+        loading={modalLoading}
+        errorCode={modalState.errorCode}
+        autoClose={modalState.autoClose}
+      />
     </>
   );
 }

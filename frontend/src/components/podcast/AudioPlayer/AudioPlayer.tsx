@@ -2,7 +2,8 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import WaveSurfer from 'wavesurfer.js';
-import { MicrophoneIcon, PlayIcon, PauseIcon, SkipBackIcon, SkipForwardIcon, VolumeMuteIcon, VolumeLowIcon, VolumeHighIcon, CloseIcon, LoaderIcon, ChevronDownIcon } from '@/components/ui/Icons/icons';
+import { useThemeStore } from '@/hooks/useTheme';
+import { MicrophoneIcon, PlayIcon, PauseIcon, SkipBackIcon, SkipForwardIcon, VolumeMuteIcon, VolumeLowIcon, VolumeHighIcon, CloseIcon, LoaderIcon, ChevronDownIcon, HeartIcon, HeartFillIcon, EyeIcon } from '@/components/ui/Icons/icons';
 import styles from './AudioPlayer.module.css';
 
 interface AudioPlayerProps {
@@ -11,6 +12,12 @@ interface AudioPlayerProps {
   artist: string;
   coverUrl?: string;
   onClose?: () => void;
+  podcastId?: string;
+  viewCount?: number;
+  likeCount?: number;
+  isLiked?: boolean;
+  onLike?: () => void;
+  onShare?: () => void;
 }
 
 function formatTime(seconds: number): string {
@@ -20,10 +27,13 @@ function formatTime(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
-export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlayerProps) {
+const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+export function AudioPlayer({ src, title, artist, coverUrl, onClose, podcastId, viewCount, likeCount, isLiked, onLike, onShare }: AudioPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wavesurferRef = useRef<WaveSurfer | null>(null);
   const volumeRef = useRef<HTMLDivElement>(null);
+  const { theme } = useThemeStore();
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -32,6 +42,9 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
   const [isMuted, setIsMuted] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [speed, setSpeed] = useState(1);
+
+  const isDark = theme === 'dark';
 
   // Initialize wavesurfer
   useEffect(() => {
@@ -40,7 +53,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
 
     const ws = WaveSurfer.create({
       container: containerRef.current,
-      waveColor: 'rgba(255, 255, 255, 0.2)',
+      waveColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.15)',
       progressColor: '#ff2a5f',
       cursorColor: '#ff2a5f',
       barWidth: 2,
@@ -57,6 +70,7 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
       setIsReady(true);
       setDuration(ws.getDuration());
       ws.setVolume(volume);
+      ws.setPlaybackRate(speed);
       ws.play();
     });
 
@@ -83,14 +97,26 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
     };
   }, [src]);
 
+  // Update waveform colors when theme changes
+  useEffect(() => {
+    const ws = wavesurferRef.current;
+    if (!ws || !isReady) return;
+    try {
+      ws.setOptions({
+        waveColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.15)',
+      });
+    } catch (e) {
+      console.warn('Wavesurfer setOptions skipped:', e);
+    }
+  }, [isDark, isReady]);
+
   // Handle wavesurfer resize when player expands/collapses
   useEffect(() => {
     if (wavesurferRef.current && isReady) {
-      // Small timeout to allow the transition/layout change to complete
       const timer = setTimeout(() => {
         if (wavesurferRef.current) {
           try {
-            wavesurferRef.current.zoom(1); // triggers internal recalculation/render
+            wavesurferRef.current.zoom(1);
           } catch (e) {
             console.warn('Wavesurfer zoom skipped:', e);
           }
@@ -148,10 +174,15 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
     if (ws) ws.skip(15);
   }, []);
 
+  const changeSpeed = useCallback((e: React.MouseEvent, newSpeed: number) => {
+    e.stopPropagation();
+    setSpeed(newSpeed);
+    const ws = wavesurferRef.current;
+    if (ws) ws.setPlaybackRate(newSpeed);
+  }, []);
+
   const handleWrapperClick = useCallback((e: React.MouseEvent) => {
-    // Only expand if it's currently minimized
     if (!isExpanded) {
-      // Avoid expanding if we clicked a button, waveform, or volume slider
       const target = e.target as HTMLElement;
       if (
         target.closest('button') ||
@@ -173,6 +204,17 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
     e.stopPropagation();
     if (onClose) onClose();
   }, [onClose]);
+
+  const handleShareClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onShare) {
+      onShare();
+    } else if (navigator.share) {
+      navigator.share({ title, url: window.location.href }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+    }
+  }, [onShare, title]);
 
   return (
     <div 
@@ -223,6 +265,49 @@ export function AudioPlayer({ src, title, artist, coverUrl, onClose }: AudioPlay
             <div className={styles.volumeFill} style={{ width: `${(isMuted ? 0 : volume) * 100}%` }} />
           </div>
         </div>
+
+        {/* Expanded: Extra actions */}
+        {isExpanded && (
+          <div className={styles.expandedActions} onClick={(e) => e.stopPropagation()}>
+            {/* Like */}
+            {onLike && (
+              <button
+                className={`${styles.expandedBtn} ${isLiked ? styles.expandedBtnActive : ''}`}
+                onClick={(e) => { e.stopPropagation(); onLike(); }}
+              >
+                {isLiked ? <HeartFillIcon /> : <HeartIcon />}
+                <span>{likeCount ?? 0}</span>
+              </button>
+            )}
+
+            {/* Views */}
+            {viewCount !== undefined && (
+              <div className={styles.expandedStat}>
+                <EyeIcon />
+                <span>{viewCount}</span>
+              </div>
+            )}
+
+            {/* Share */}
+            <button className={styles.expandedBtn} onClick={handleShareClick}>
+              🔗
+              <span>Paylaş</span>
+            </button>
+
+            {/* Speed */}
+            <div className={styles.speedControl}>
+              {SPEED_OPTIONS.map(s => (
+                <button
+                  key={s}
+                  className={`${styles.speedBtn} ${speed === s ? styles.speedActive : ''}`}
+                  onClick={(e) => changeSpeed(e, s)}
+                >
+                  {s}x
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Close */}
         {onClose && (

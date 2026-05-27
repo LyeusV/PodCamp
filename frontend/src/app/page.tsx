@@ -125,6 +125,25 @@ export default function Home() {
           </div>
         </section> */}
 
+        {/* Campus Radio Coming Soon */}
+        <section className={styles.comingSoonSection}>
+          <div className={styles.container}>
+            <Card variant="glass" className={styles.comingSoonCard}>
+              <div className={styles.comingSoonContent}>
+                <span className={styles.comingSoonBadge}>📻 Coming Soon</span>
+                <h2 className={styles.comingSoonTitle}>Kampüs Radyosu</h2>
+                <p className={styles.comingSoonDesc}>
+                  Canlı yayın, planlı yayın akışı ve kampüs genelinde sesini duyurma imkanı.
+                  Kampüs Radyosu çok yakında PodCamp'te!
+                </p>
+                <div className={styles.comingSoonDots}>
+                  <span /><span /><span />
+                </div>
+              </div>
+            </Card>
+          </div>
+        </section>
+
         {/* Team Section */}
         <section className={styles.teamSection}>
           <div className={styles.container}>

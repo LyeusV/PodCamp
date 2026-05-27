@@ -22,14 +22,15 @@ export interface Podcast {
   coverImageUrl?: string;
   duration: number;
   fileSize: number;
-  categoryId: string;
+  isEdited: boolean;
+  categoryId?: string;
   userId: string;
   status: 'Active' | 'Hidden' | 'Deleted';
   viewCount: number;
   createdAt: string;
   updatedAt: string;
   user: User;
-  category: Category;
+  category?: Category;
   likes: Like[];
   comments: Comment[];
   likeCount: number;
@@ -69,6 +70,9 @@ export interface Comment {
   parentId?: string;
   createdAt: string;
   updatedAt: string;
+  isEdited?: boolean;
+  likeCount?: number;
+  isLiked?: boolean;
   user: User;
   replies: Comment[];
 }

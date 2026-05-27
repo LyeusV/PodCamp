@@ -10,6 +10,7 @@ public interface IPodcastService
     Task<PodcastDetailDto> CreatePodcastAsync(CreatePodcastRequest request, Guid userId);
     Task<bool> UpdatePodcastAsync(Guid id, UpdatePodcastRequest request, Guid userId);
     Task<bool> DeletePodcastAsync(Guid id, Guid userId);
+    Task<bool> ToggleStatusAsync(Guid id, Guid userId, bool isAdmin);
     Task<bool> ToggleLikeAsync(Guid podcastId, Guid userId);
     Task<bool> ToggleBookmarkAsync(Guid podcastId, Guid userId);
     Task<PodcastListResult> GetBookmarksAsync(Guid userId, int page = 1, int pageSize = 20);
@@ -65,8 +66,9 @@ public class PodcastDetailDto
     public bool IsLiked { get; set; }
     public bool IsBookmarked { get; set; }
     public DateTime CreatedAt { get; set; }
+    public bool IsEdited { get; set; }
     public UserDto User { get; set; } = null!;
-    public CategoryDto Category { get; set; } = null!;
+    public CategoryDto? Category { get; set; }
 }
 
 public class CategoryDto

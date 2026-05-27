@@ -131,6 +131,24 @@ public class PodcastService : IPodcastService
         if (request.CategoryId.HasValue) podcast.CategoryId = request.CategoryId.Value;
         if (request.CoverImageUrl != null) podcast.CoverImageUrl = request.CoverImageUrl;
 
+        podcast.IsEdited = true;
+        podcast.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        await InvalidatePublicCachesAsync();
+        return true;
+    }
+
+    public async Task<bool> ToggleStatusAsync(Guid id, Guid userId, bool isAdmin)
+    {
+        var podcast = await _context.Podcasts.FindAsync(id);
+        if (podcast == null) return false;
+        if (podcast.UserId != userId && !isAdmin) return false;
+
+        podcast.Status = podcast.Status == PodcastStatus.Active
+            ? PodcastStatus.Hidden
+            : PodcastStatus.Active;
+        podcast.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
         await InvalidatePublicCachesAsync();
         return true;
@@ -391,6 +409,7 @@ public class PodcastService : IPodcastService
         IsLiked = userId.HasValue && p.Likes != null && p.Likes.Any(l => l.UserId == userId.Value),
         IsBookmarked = userId.HasValue && p.Bookmarks != null && p.Bookmarks.Any(b => b.UserId == userId.Value),
         CreatedAt = p.CreatedAt,
+        IsEdited = p.IsEdited,
         User = new UserDto
         {
             Id = p.User.Id,
@@ -404,13 +423,13 @@ public class PodcastService : IPodcastService
             Theme = p.User.Theme,
             CreatedAt = p.User.CreatedAt
         },
-        Category = new CategoryDto
+        Category = p.Category != null ? new CategoryDto
         {
             Id = p.Category.Id,
             Name = p.Category.Name,
             Slug = p.Category.Slug,
             Description = p.Category.Description,
             IconUrl = p.Category.IconUrl
-        }
+        } : null
     };
 }

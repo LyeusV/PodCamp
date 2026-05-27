@@ -6,6 +6,10 @@ interface PlayerTrack {
   artist: string;
   audioUrl: string;
   coverUrl?: string;
+  podcastId?: string;
+  viewCount?: number;
+  likeCount?: number;
+  isLiked?: boolean;
 }
 
 interface PlayerState {

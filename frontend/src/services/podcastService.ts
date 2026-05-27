@@ -70,6 +70,10 @@ export const podcastService = {
     await api.delete(`/podcast/${id}`);
   },
 
+  async toggleStatus(id: string): Promise<void> {
+    await api.put(`/podcast/${id}/toggle-status`);
+  },
+
   async toggleLike(id: string): Promise<{ isLiked: boolean }> {
     const response = await api.post<{ isLiked: boolean }>(`/podcast/${id}/like`);
     return response.data;
@@ -95,5 +99,18 @@ export const categoryService = {
   async getBySlug(slug: string): Promise<Category> {
     const response = await api.get<Category>(`/category/${slug}`);
     return response.data;
+  },
+
+  async create(data: { name: string; description?: string; iconUrl?: string }): Promise<any> {
+    const response = await api.post('/admin/categories', data);
+    return response.data;
+  },
+
+  async update(id: string, data: { name?: string; description?: string; iconUrl?: string }): Promise<void> {
+    await api.put(`/admin/categories/${id}`, data);
+  },
+
+  async delete(id: string): Promise<void> {
+    await api.delete(`/admin/categories/${id}`);
   },
 };

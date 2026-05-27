@@ -321,6 +321,90 @@
   line-height: var(--line-height-normal);
 }
 
+/* === Coming Soon Section === */
+.comingSoonSection {
+  padding: var(--spacing-2xl) 0;
+  position: relative;
+}
+
+.comingSoonCard {
+  padding: var(--spacing-3xl) var(--spacing-xl);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  max-width: 900px;
+  margin: 0 auto;
+  border-color: var(--color-primary);
+  background: linear-gradient(145deg, rgba(var(--color-primary-rgb), 0.05) 0%, rgba(var(--color-surface-rgb), 0.8) 100%);
+}
+
+.comingSoonContent {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.comingSoonBadge {
+  display: inline-block;
+  padding: 6px 12px;
+  background: var(--gradient-primary);
+  color: white;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  margin-bottom: var(--spacing-md);
+  box-shadow: var(--shadow-sm);
+  animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(var(--color-primary-rgb), 0.4); }
+  70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(var(--color-primary-rgb), 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(var(--color-primary-rgb), 0); }
+}
+
+.comingSoonTitle {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-extrabold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.comingSoonDesc {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-relaxed);
+  max-width: 600px;
+  margin-bottom: var(--spacing-xl);
+}
+
+.comingSoonDots {
+  display: flex;
+  gap: 8px;
+}
+
+.comingSoonDots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  opacity: 0.2;
+  animation: wave 1.5s infinite ease-in-out;
+}
+
+.comingSoonDots span:nth-child(1) { animation-delay: 0s; }
+.comingSoonDots span:nth-child(2) { animation-delay: 0.2s; }
+.comingSoonDots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes wave {
+  0%, 100% { transform: translateY(0); opacity: 0.2; }
+  50% { transform: translateY(-10px); opacity: 1; }
+}
+
 /* === Team Section === */
 .teamSection {
   padding: var(--spacing-3xl) 0;

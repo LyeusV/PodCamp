@@ -97,6 +97,9 @@ namespace PodCamp.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsEdited")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid");
 
@@ -118,6 +121,31 @@ namespace PodCamp.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Comments");
+                });
+
+            modelBuilder.Entity("PodCamp.Core.Entities.CommentLike", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CommentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommentId");
+
+                    b.HasIndex("UserId", "CommentId")
+                        .IsUnique();
+
+                    b.ToTable("CommentLikes");
                 });
 
             modelBuilder.Entity("PodCamp.Core.Entities.Follow", b =>
@@ -180,7 +208,7 @@ namespace PodCamp.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid>("CategoryId")
+                    b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("CoverImageUrl")
@@ -198,6 +226,9 @@ namespace PodCamp.Infrastructure.Migrations
 
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint");
+
+                    b.Property<bool>("IsEdited")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -302,7 +333,7 @@ namespace PodCamp.Infrastructure.Migrations
             modelBuilder.Entity("PodCamp.Core.Entities.Bookmark", b =>
                 {
                     b.HasOne("PodCamp.Core.Entities.Podcast", "Podcast")
-                        .WithMany()
+                        .WithMany("Bookmarks")
                         .HasForeignKey("PodcastId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -340,6 +371,25 @@ namespace PodCamp.Infrastructure.Migrations
                     b.Navigation("Parent");
 
                     b.Navigation("Podcast");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PodCamp.Core.Entities.CommentLike", b =>
+                {
+                    b.HasOne("PodCamp.Core.Entities.Comment", "Comment")
+                        .WithMany("Likes")
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PodCamp.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Comment");
 
                     b.Navigation("User");
                 });
@@ -387,8 +437,7 @@ namespace PodCamp.Infrastructure.Migrations
                     b.HasOne("PodCamp.Core.Entities.Category", "Category")
                         .WithMany("Podcasts")
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("PodCamp.Core.Entities.User", "User")
                         .WithMany("Podcasts")
@@ -408,11 +457,15 @@ namespace PodCamp.Infrastructure.Migrations
 
             modelBuilder.Entity("PodCamp.Core.Entities.Comment", b =>
                 {
+                    b.Navigation("Likes");
+
                     b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("PodCamp.Core.Entities.Podcast", b =>
                 {
+                    b.Navigation("Bookmarks");
+
                     b.Navigation("Comments");
 
                     b.Navigation("Likes");
