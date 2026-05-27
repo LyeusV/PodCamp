@@ -84,7 +84,7 @@ export const useAuthStore = create<AuthState>((set) => ({
           
           // Fetch latest data from server
           try {
-            const res = await api.get(`/user/${localUser.username}`);
+            const res = await api.get('/user/me');
             const updatedUser = { ...localUser, ...res.data };
             localStorage.setItem('podcamp-user', JSON.stringify(updatedUser));
             set({ user: updatedUser });

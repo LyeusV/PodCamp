@@ -161,7 +161,7 @@ export default function ExplorePage() {
                 <h3 className={styles.sectionHeading}>Profiller</h3>
                 <div className={styles.usersGrid}>
                   {users.map(user => (
-                    <Link key={user.id} href={`/profile/${user.username}`} className={styles.userCard}>
+                    <Link key={user.id} href={`/u/${user.username}`} className={styles.userCard}>
                       <div className={styles.userAvatar}>
                         {user.avatarUrl ? (
                           <img src={user.avatarUrl} alt={user.username} />

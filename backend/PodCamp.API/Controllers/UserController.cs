@@ -92,6 +92,30 @@ public class UserController : ControllerBase
     }
 
     [Authorize]
+    [HttpGet("me")]
+    public async Task<IActionResult> GetCurrentUser()
+    {
+        var userId = GetCurrentUserId()!.Value;
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) return NotFound();
+
+        return Ok(new
+        {
+            user.Id,
+            user.FirstName,
+            user.LastName,
+            user.Username,
+            user.Email,
+            user.AvatarUrl,
+            user.Bio,
+            Role = user.Role.ToString(),
+            user.Language,
+            user.Theme,
+            user.CreatedAt
+        });
+    }
+
+    [Authorize]
     [HttpPut("me")]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request)
     {
