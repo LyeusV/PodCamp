@@ -147,8 +147,9 @@ public class AuthService : IAuthService
         }
         catch (Exception ex)
         {
+            var msg = ex.Message + (ex.InnerException != null ? " | " + ex.InnerException.Message : "");
             _logger?.LogError(ex, "Redis cache error when setting reset code for {Email}", normalized);
-            return new AuthResult { Success = false, Error = "Sunucu bağlantı hatası (Cache). Lütfen yöneticinizle iletişime geçin." };
+            return new AuthResult { Success = false, Error = "Cache error: " + msg };
         }
 
         // Send email with code (if SMTP configured)
