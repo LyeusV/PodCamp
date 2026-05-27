@@ -140,7 +140,16 @@ public class AuthService : IAuthService
         {
             AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15)
         };
-        await _cache.SetStringAsync(cacheKey, code, options);
+
+        try
+        {
+            await _cache.SetStringAsync(cacheKey, code, options);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Redis cache error when setting reset code for {Email}", normalized);
+            return new AuthResult { Success = false, Error = "Sunucu bağlantı hatası (Cache). Lütfen yöneticinizle iletişime geçin." };
+        }
 
         // Send email with code (if SMTP configured)
         try
@@ -148,7 +157,8 @@ public class AuthService : IAuthService
             var smtpHost = _configuration["Smtp:Host"];
             if (!string.IsNullOrEmpty(smtpHost))
             {
-                var smtpPort = int.Parse(_configuration["Smtp:Port"] ?? "25");
+                var portStr = _configuration["Smtp:Port"];
+                var smtpPort = string.IsNullOrEmpty(portStr) ? 25 : int.Parse(portStr);
                 var from = _configuration["Smtp:From"] ?? "noreply@podcamp.local";
                 using var client = new System.Net.Mail.SmtpClient(smtpHost, smtpPort);
                 var usercfg = _configuration["Smtp:User"];
@@ -156,7 +166,7 @@ public class AuthService : IAuthService
                 if (!string.IsNullOrEmpty(usercfg))
                 {
                     client.Credentials = new System.Net.NetworkCredential(usercfg, passcfg);
-                    client.EnableSsl = bool.Parse(_configuration["Smtp:UseSsl"] ?? "false");
+                    client.EnableSsl = bool.Parse(string.IsNullOrEmpty(_configuration["Smtp:UseSsl"]) ? "false" : _configuration["Smtp:UseSsl"]!);
                 }
 
                 var mail = new System.Net.Mail.MailMessage(from, user.Email)
@@ -185,17 +195,32 @@ public class AuthService : IAuthService
     {
         var normalized = email.ToLowerInvariant();
         var cacheKey = $"pwdreset:{normalized}";
-        var stored = await _cache.GetStringAsync(cacheKey);
-        if (stored == null) return new AuthResult { Success = false, Error = "Code expired or not found" };
-        if (stored != code) return new AuthResult { Success = false, Error = "Invalid code" };
-        return new AuthResult { Success = true, Message = "Code verified" };
+        try
+        {
+            var stored = await _cache.GetStringAsync(cacheKey);
+            if (stored == null) return new AuthResult { Success = false, Error = "Code expired or not found" };
+            if (stored != code) return new AuthResult { Success = false, Error = "Invalid code" };
+            return new AuthResult { Success = true, Message = "Code verified" };
+        }
+        catch (Exception)
+        {
+            return new AuthResult { Success = false, Error = "Sunucu bağlantı hatası (Cache). Lütfen yöneticinizle iletişime geçin." };
+        }
     }
 
     public async Task<AuthResult> ResetPasswordWithCodeAsync(string email, string code, string newPassword)
     {
         var normalized = email.ToLowerInvariant();
         var cacheKey = $"pwdreset:{normalized}";
-        var stored = await _cache.GetStringAsync(cacheKey);
+        string? stored;
+        try
+        {
+            stored = await _cache.GetStringAsync(cacheKey);
+        }
+        catch (Exception)
+        {
+            return new AuthResult { Success = false, Error = "Sunucu bağlantı hatası (Cache). Lütfen yöneticinizle iletişime geçin." };
+        }
         if (stored == null) return new AuthResult { Success = false, Error = "Code expired or not found" };
         if (stored != code) return new AuthResult { Success = false, Error = "Invalid code" };
 
@@ -207,7 +232,7 @@ public class AuthService : IAuthService
         await _context.SaveChangesAsync();
 
         // remove code
-        await _cache.RemoveAsync(cacheKey);
+        try { await _cache.RemoveAsync(cacheKey); } catch (Exception) { /* ignore */ }
 
         return new AuthResult { Success = true, Message = "Password reset successfully" };
     }
