@@ -4,10 +4,12 @@ import { config } from '@/constants/config';
 // Create axios instance with base configuration
 const api = axios.create({
   baseURL: config.apiUrl,
+  withCredentials: true,
+  // 30 saniye limiti kaldırıldı! (Upload işlemlerinde bağlantı kopmasın diye)
+  timeout: 0,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 30000,
 });
 
 // Request interceptor — attach JWT token
