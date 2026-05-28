@@ -58,11 +58,12 @@ export default function UploadPage() {
     setAudioFile(file);
     setError('');
 
-    // Get audio duration
     const audio = new Audio();
     audio.src = URL.createObjectURL(file);
     audio.addEventListener('loadedmetadata', () => {
-      setDuration(Math.floor(audio.duration));
+      let dur = audio.duration;
+      if (!isFinite(dur) || isNaN(dur)) dur = 0;
+      setDuration(Math.floor(dur));
       URL.revokeObjectURL(audio.src);
     });
   };
