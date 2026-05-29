@@ -62,8 +62,10 @@ export const podcastService = {
     return response.data;
   },
 
-  async update(id: string, data: Partial<Podcast>): Promise<void> {
-    await api.put(`/podcast/${id}`, data);
+  async update(id: string, data: FormData): Promise<void> {
+    await api.put(`/podcast/${id}`, data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
   },
 
   async delete(id: string): Promise<void> {

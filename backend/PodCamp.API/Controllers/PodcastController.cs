@@ -125,10 +125,31 @@ public class PodcastController : ControllerBase
 
     [Authorize]
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> UpdatePodcast(Guid id, [FromBody] UpdatePodcastRequest request)
+    public async Task<IActionResult> UpdatePodcast(Guid id, [FromForm] UpdatePodcastFormRequest request)
     {
         var userId = GetCurrentUserId()!.Value;
-        var success = await _podcastService.UpdatePodcastAsync(id, request, userId);
+        
+        string? coverImageUrl = null;
+        if (request.CoverImage != null && request.CoverImage.Length > 0)
+        {
+            using var coverStream = request.CoverImage.OpenReadStream();
+            coverImageUrl = await _storageService.UploadFileAsync(
+                coverStream,
+                request.CoverImage.FileName,
+                request.CoverImage.ContentType,
+                "covers"
+            );
+        }
+
+        var updateReq = new UpdatePodcastRequest
+        {
+            Title = request.Title,
+            Description = request.Description,
+            CategoryId = request.CategoryId,
+            CoverImageUrl = coverImageUrl
+        };
+
+        var success = await _podcastService.UpdatePodcastAsync(id, updateReq, userId);
         if (!success)
             return NotFound(new { error = "Podcast not found or you don't have permission" });
         return Ok(new { message = "Podcast updated" });
@@ -225,5 +246,13 @@ public class CreatePodcastFormRequest
     public Guid CategoryId { get; set; }
     public int Duration { get; set; }
     public IFormFile AudioFile { get; set; } = null!;
+    public IFormFile? CoverImage { get; set; }
+}
+
+public class UpdatePodcastFormRequest
+{
+    public string? Title { get; set; }
+    public string? Description { get; set; }
+    public Guid? CategoryId { get; set; }
     public IFormFile? CoverImage { get; set; }
 }

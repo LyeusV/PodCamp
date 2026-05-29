@@ -58,6 +58,8 @@ export default function PodcastDetailPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
+  const [editCoverImage, setEditCoverImage] = useState<File | null>(null);
+  const [editCoverPreview, setEditCoverPreview] = useState<string | null>(null);
   const [editSaving, setEditSaving] = useState(false);
 
   // Share state
@@ -139,6 +141,8 @@ export default function PodcastDetailPage() {
     if (!podcast) return;
     setEditTitle(podcast.title);
     setEditDescription(podcast.description || '');
+    setEditCoverImage(null);
+    setEditCoverPreview(podcast.coverImageUrl || null);
     setIsEditOpen(true);
   };
 
@@ -146,17 +150,29 @@ export default function PodcastDetailPage() {
     if (!podcast) return;
     setEditSaving(true);
     try {
-      await podcastService.update(podcast.id, {
-        title: editTitle,
-        description: editDescription,
-      });
-      setPodcast(prev => prev ? { ...prev, title: editTitle, description: editDescription, isEdited: true } : null);
+      const formData = new FormData();
+      formData.append('title', editTitle);
+      if (editDescription) formData.append('description', editDescription);
+      if (editCoverImage) formData.append('coverImage', editCoverImage);
+
+      await podcastService.update(podcast.id, formData);
+      
+      const newCoverUrl = editCoverPreview || podcast.coverImageUrl;
+      setPodcast(prev => prev ? { ...prev, title: editTitle, description: editDescription, isEdited: true, coverImageUrl: newCoverUrl } : null);
       setIsEditOpen(false);
       showSuccess('Podcast başarıyla güncellendi');
     } catch (err: any) {
       showError(err?.response?.data?.error || 'Podcast güncellenirken bir hata oluştu', err?.response?.status?.toString());
     } finally {
       setEditSaving(false);
+    }
+  };
+
+  const handleEditCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setEditCoverImage(file);
+      setEditCoverPreview(URL.createObjectURL(file));
     }
   };
 
@@ -600,6 +616,26 @@ export default function PodcastDetailPage() {
         }
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+          <div>
+            <label style={{ display: 'block', marginBottom: '6px', fontSize: '14px', color: 'var(--color-text-secondary)', fontWeight: 500 }}>
+              Kapak Fotoğrafı
+            </label>
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+              {editCoverPreview ? (
+                <img src={editCoverPreview} alt="Cover Preview" style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 'var(--radius-md)' }} />
+              ) : (
+                <div style={{ width: 80, height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-surface-hover)', borderRadius: 'var(--radius-md)' }}>
+                  <MicrophoneIcon />
+                </div>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleEditCoverChange}
+                style={{ fontSize: '14px', color: 'var(--color-text-primary)' }}
+              />
+            </div>
+          </div>
           <div>
             <label style={{ display: 'block', marginBottom: '6px', fontSize: '14px', color: 'var(--color-text-secondary)', fontWeight: 500 }}>
               Başlık
