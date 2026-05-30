@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useLocale } from '@/hooks/useLocale';
 import { routes } from '@/constants/routes';
-import { MicrophoneIcon } from '@/components/ui/Icons/icons';
+import { MicrophoneIconSalt } from '@/components/ui/Icons/icons';
 import styles from './Footer.module.css';
 
 export function Footer() {
@@ -14,7 +14,7 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.brand}>
-          <span className={styles.logo}><MicrophoneIcon /> PodCamp</span>
+          <span className={styles.logo}><MicrophoneIconSalt /> PodCamp</span>
           <span className={styles.tagline}>{t('app.tagline')}</span>
         </div>
 
@@ -37,7 +37,7 @@ export function Footer() {
         <div className={styles.credit}>
           Created By <a href="https://lyeusv.com" target="_blank" rel="noopener noreferrer">LyeusV</a>
         </div>
-     
+
       </div>
     </footer>
   );

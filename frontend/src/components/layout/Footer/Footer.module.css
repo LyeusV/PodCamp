@@ -22,6 +22,8 @@
 }
 
 .logo {
+  height: 35px;
+  width: 35px;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
@@ -71,11 +73,14 @@
     flex-direction: column;
     text-align: center;
   }
+
   .links {
     flex-wrap: wrap;
     justify-content: center;
   }
+
   .footer {
-    padding-bottom: calc(var(--spacing-2xl) + 60px); /* space for mobile nav */
+    padding-bottom: calc(var(--spacing-2xl) + 60px);
+    /* space for mobile nav */
   }
 }

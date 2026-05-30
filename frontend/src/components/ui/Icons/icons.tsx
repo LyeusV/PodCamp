@@ -113,7 +113,7 @@ export const EyeIcon = () => (
   </svg>
 );
 
-export const MicrophoneIcon = () => (
+export const MicrophoneIconSalt = () => (
   // <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
   //   <path d="M12 1a3 3 0 0 0-3 3v12a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
   //   <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
@@ -121,6 +121,14 @@ export const MicrophoneIcon = () => (
   //   <line x1="8" y1="23" x2="16" y2="23"></line>
   // </svg>
   <span>🎙</span>
+);
+
+export const MicrophoneIcon = () => (
+  <img src="./icon.png" alt="mic" />
+);
+
+export const IconC = () => (
+  <img src="./iconC.png" alt="icon" />
 );
 
 export const PlayIcon = () => (

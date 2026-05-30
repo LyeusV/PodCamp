@@ -170,7 +170,9 @@
 }
 
 .emptyIcon {
-  font-size: 48px;
+  margin: 0 auto;
+  height: 50px;
+  width: 50px;
   margin-bottom: var(--spacing-md);
 }
 
@@ -195,7 +197,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Load more */
@@ -283,7 +287,16 @@
 }
 
 @media (max-width: 768px) {
-  .heroTitle { font-size: var(--font-size-2xl); }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--spacing-md); }
-  .page { padding-bottom: calc(var(--player-height-mobile) + 80px); }
+  .heroTitle {
+    font-size: var(--font-size-2xl);
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  .page {
+    padding-bottom: calc(var(--player-height-mobile) + 80px);
+  }
 }
