@@ -124,11 +124,11 @@ export const MicrophoneIconSalt = () => (
 );
 
 export const MicrophoneIcon = () => (
-  <img src="./icon.png" alt="mic" />
+  <img src="/icon.png" alt="mic" />
 );
 
 export const IconC = () => (
-  <img src="./iconC.png" alt="icon" />
+  <img src="/iconC.png" alt="icon" />
 );
 
 export const PlayIcon = () => (

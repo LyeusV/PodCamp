@@ -77,7 +77,7 @@ export default function ProfilePage() {
           ? prev.followerCount + 1
           : prev.followerCount - 1
       } : prev);
-    } catch {}
+    } catch { }
   };
 
   if (!mounted || loading) {
@@ -161,7 +161,7 @@ export default function ProfilePage() {
               className={`${styles.tab} ${activeTab === 'podcasts' ? styles.active : ''}`}
               onClick={() => setActiveTab('podcasts')}
             >
-              <><MicrophoneIcon /> {t('profile.podcasts')} ({profile.podcastCount})</>
+              <> {t('profile.podcasts')} ({profile.podcastCount})</>
             </button>
           </div>
 
